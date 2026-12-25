@@ -1,0 +1,422 @@
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { Glass } from "./glass";
+import { cx } from "./internal/cx";
+
+export interface ScenePickerItem {
+  id: string;
+  name: string;
+  type?: string;
+  description?: string;
+}
+
+export interface ScenePickerProps {
+  items: ScenePickerItem[];
+  value?: string;
+  onSelect?: (item: ScenePickerItem) => void;
+  title?: string;
+  searchPlaceholder?: string;
+  triggerLabel?: string;
+  emptyMessage?: string;
+  sectionLabel?: string;
+  footer?: ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  className?: string;
+}
+
+type SheetState = "idle" | "half" | "full";
+
+const IDLE_HEIGHT = 56;
+
+function SearchIcon(): ReactElement {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+      <circle cx="10.8" cy="10.8" r="6.8" />
+      <path d="m16 16 4.5 4.5" />
+    </svg>
+  );
+}
+
+function BackIcon(): ReactElement {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+      <path d="M19 12H5m0 0 6.5-6.5M5 12l6.5 6.5" />
+    </svg>
+  );
+}
+
+function ClearIcon(): ReactElement {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+      <path d="m7 7 10 10M17 7 7 17" />
+    </svg>
+  );
+}
+
+interface SearchBarProps {
+  expanded: boolean;
+  value: string;
+  placeholder: string;
+  triggerLabel: string;
+  onChange: (value: string) => void;
+  onExpand: () => void;
+  onCollapse: () => void;
+}
+
+function SearchBar({
+  expanded,
+  value,
+  placeholder,
+  triggerLabel,
+  onChange,
+  onExpand,
+  onCollapse,
+}: SearchBarProps): ReactElement {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const controlRef = useRef<HTMLDivElement>(null);
+  const wasExpanded = useRef(expanded);
+
+  useEffect(() => {
+    if (wasExpanded.current === expanded) return;
+    wasExpanded.current = expanded;
+    (expanded ? inputRef.current : controlRef.current)?.focus({ preventScroll: true });
+  }, [expanded]);
+
+  const handleContainerClick = () => {
+    if (!expanded) onExpand();
+  };
+
+  const handleContainerKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!expanded && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      onExpand();
+    }
+  };
+
+  const handleClear = () => {
+    onChange("");
+    inputRef.current?.focus();
+  };
+
+  return (
+    <div className={cx("lg-scene-picker-search", expanded && "is-expanded")}>
+      <div
+        ref={controlRef}
+        className="lg-scene-picker-search-control"
+        role={expanded ? undefined : "button"}
+        aria-label={expanded ? undefined : triggerLabel}
+        aria-expanded={expanded}
+        tabIndex={expanded ? undefined : 0}
+        onClick={handleContainerClick}
+        onKeyDown={handleContainerKeyDown}
+      >
+        {expanded ? (
+          <button
+            type="button"
+            className="lg-scene-picker-search-back"
+            aria-label="Close search"
+            onClick={onCollapse}
+          >
+            <BackIcon />
+          </button>
+        ) : (
+          <span className="lg-scene-picker-search-icon" aria-hidden="true">
+            <SearchIcon />
+          </span>
+        )}
+        <input
+          ref={inputRef}
+          type="search"
+          role="searchbox"
+          aria-label={placeholder}
+          placeholder={placeholder}
+          value={value}
+          readOnly={!expanded}
+          tabIndex={expanded ? 0 : -1}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <div className={cx("lg-scene-picker-search-end", !expanded && "is-hidden")}>
+          {value && expanded ? (
+            <button type="button" aria-label="Clear search" onClick={handleClear}>
+              <ClearIcon />
+            </button>
+          ) : (
+            <span className="lg-scene-picker-search-icon" aria-hidden="true">
+              <SearchIcon />
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface DragHandleProps {
+  onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
+  onPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
+  onPointerUp: (event: PointerEvent<HTMLDivElement>) => void;
+  onPointerCancel: (event: PointerEvent<HTMLDivElement>) => void;
+}
+
+function DragHandle(props: DragHandleProps): ReactElement {
+  return (
+    <div
+      className="lg-scene-picker-drag-handle"
+      aria-hidden="true"
+      onPointerDown={props.onPointerDown}
+      onPointerMove={props.onPointerMove}
+      onPointerUp={props.onPointerUp}
+      onPointerCancel={props.onPointerCancel}
+    >
+      <span />
+    </div>
+  );
+}
+
+function getSheetHeight(state: SheetState, containerHeight: number): number {
+  if (state === "idle") return IDLE_HEIGHT;
+  if (state === "half") {
+    const desired = Math.max(260, Math.round(containerHeight * 0.52));
+    return Math.max(IDLE_HEIGHT + 1, Math.min(desired, Math.max(IDLE_HEIGHT + 1, containerHeight - 24)));
+  }
+  const half = getSheetHeight("half", containerHeight);
+  const desired = Math.round(containerHeight * 0.82);
+  return Math.max(half + 1, Math.min(desired, Math.max(half + 1, containerHeight - 16)));
+}
+
+export function ScenePicker({
+  items,
+  value,
+  onSelect,
+  title = "Scenes",
+  searchPlaceholder = "Search scenes…",
+  triggerLabel = "Browse scenes…",
+  emptyMessage = "No scenes match your search.",
+  sectionLabel = "Scene library",
+  footer,
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  className,
+}: ScenePickerProps): ReactElement {
+  const [ownState, setOwnState] = useState<SheetState>(defaultOpen ? "half" : "idle");
+  const [query, setQuery] = useState("");
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window === "undefined" ? 390 : window.innerWidth,
+    height: typeof window === "undefined" ? 844 : window.innerHeight,
+  }));
+  const [dragHeight, setDragHeight] = useState<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const startY = useRef(0);
+  const startHeight = useRef(IDLE_HEIGHT);
+  const liveDragHeight = useRef(IDLE_HEIGHT);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    const parent = panel?.offsetParent instanceof HTMLElement ? panel.offsetParent : null;
+    const measure = () => {
+      if (parent && parent.clientWidth > 0 && parent.clientHeight > 0) {
+        setViewport({ width: parent.clientWidth, height: parent.clientHeight });
+      } else {
+        setViewport({ width: window.innerWidth, height: window.innerHeight });
+      }
+    };
+    measure();
+    if (parent && typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(measure);
+      observer.observe(parent);
+      return () => observer.disconnect();
+    }
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  const isOpen = controlledOpen ?? ownState !== "idle";
+  const state: SheetState = isOpen ? (ownState === "full" ? "full" : "half") : "idle";
+  const idleHeight = IDLE_HEIGHT;
+  const halfHeight = getSheetHeight("half", viewport.height);
+  const fullHeight = Math.max(halfHeight + 1, getSheetHeight("full", viewport.height));
+  const currentHeight = dragHeight ?? getSheetHeight(state, viewport.height);
+  const expanded = currentHeight > idleHeight + 4;
+
+  useEffect(() => {
+    if (!isOpen) setQuery("");
+  }, [isOpen]);
+
+  const filteredItems = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    if (!normalizedQuery) return items;
+    return items.filter((item) =>
+      `${item.name} ${item.description ?? ""}`.toLocaleLowerCase().includes(normalizedQuery),
+    );
+  }, [items, query]);
+
+  const geometry = useMemo(() => {
+    const width = Math.max(0, viewport.width);
+    if (currentHeight <= idleHeight + 4) {
+      return {
+        width: Math.min(320, Math.max(0, width - 32)),
+        bottom: 16,
+        topRadius: 28,
+        bottomRadius: 28,
+      };
+    }
+    if (currentHeight <= halfHeight + 4) {
+      const sheetWidth = Math.min(580, Math.max(0, width - 24));
+      return {
+        width: sheetWidth,
+        bottom: 12,
+        topRadius: 32,
+        bottomRadius: 32,
+      };
+    }
+    return {
+      width,
+      bottom: 0,
+      topRadius: 32,
+      bottomRadius: 0,
+    };
+  }, [currentHeight, halfHeight, idleHeight, viewport.width]);
+
+  const changeState = (next: SheetState) => {
+    const wasOpen = state !== "idle";
+    setOwnState(next);
+    if (next === "idle") setQuery("");
+    if (next === "idle" && wasOpen) onOpenChange?.(false);
+    if (next !== "idle" && !wasOpen) onOpenChange?.(true);
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    startY.current = event.clientY;
+    startHeight.current = getSheetHeight(state, viewport.height);
+    liveDragHeight.current = startHeight.current;
+    setDragHeight(startHeight.current);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const nextHeight = Math.max(
+      idleHeight,
+      Math.min(fullHeight, startHeight.current + startY.current - event.clientY),
+    );
+    liveDragHeight.current = nextHeight;
+    setDragHeight(nextHeight);
+  };
+
+  const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const height = liveDragHeight.current;
+    setDragHeight(null);
+    if (height <= (idleHeight + halfHeight) / 2) {
+      changeState("idle");
+    } else if (height <= (halfHeight + fullHeight) / 2) {
+      changeState("half");
+    } else {
+      changeState("full");
+    }
+  };
+
+  const handlePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setDragHeight(null);
+  };
+
+  const handleSelect = (item: ScenePickerItem) => {
+    onSelect?.(item);
+    changeState("idle");
+  };
+
+  return (
+    <Glass
+      ref={panelRef}
+      className={cx("lg-scene-picker-panel", className)}
+      role={expanded ? "dialog" : "group"}
+      aria-label={title}
+      aria-modal={expanded ? false : undefined}
+      data-expanded={expanded ? "true" : undefined}
+      style={{
+        bottom: `${geometry.bottom}px`,
+        height: `${currentHeight}px`,
+        width: `${geometry.width}px`,
+        borderTopLeftRadius: `${geometry.topRadius}px`,
+        borderTopRightRadius: `${geometry.topRadius}px`,
+        borderBottomLeftRadius: `${geometry.bottomRadius}px`,
+        borderBottomRightRadius: `${geometry.bottomRadius}px`,
+        transition: dragHeight === null ? undefined : "none",
+      }}
+    >
+      <DragHandle
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+      />
+      <SearchBar
+        expanded={expanded}
+        value={query}
+        placeholder={searchPlaceholder}
+        triggerLabel={triggerLabel}
+        onChange={setQuery}
+        onExpand={() => changeState("half")}
+        onCollapse={() => changeState("idle")}
+      />
+      <div
+        className="lg-scene-picker-content"
+        aria-hidden={!expanded}
+        inert={!expanded}
+      >
+        <div className="lg-scene-picker-heading">{sectionLabel}</div>
+        <div className="lg-scene-picker-list">
+          {filteredItems.length === 0 ? (
+            <p className="lg-scene-picker-empty" role="status">{emptyMessage}</p>
+          ) : (
+            filteredItems.map((item) => {
+              const number = String(items.indexOf(item) + 1).padStart(2, "0");
+              const accessibleName = `${number} ${item.name}${item.type ? ` ${item.type}` : ""}`;
+              return (
+                <button
+                  type="button"
+                  className="lg-scene-picker-item"
+                  aria-label={accessibleName}
+                  aria-pressed={item.id === value}
+                  data-selected={item.id === value ? "" : undefined}
+                  key={item.id}
+                  onClick={() => handleSelect(item)}
+                >
+                  <span className="lg-scene-picker-item-index">{number}</span>
+                  <span className="lg-scene-picker-item-copy">
+                    <span className="lg-scene-picker-item-name">{item.name}</span>
+                    {item.type && <span className="lg-scene-picker-item-type">{item.type}</span>}
+                    {item.description && (
+                      <span className="lg-scene-picker-item-description">{item.description}</span>
+                    )}
+                  </span>
+                  <span className="lg-scene-picker-item-active" aria-hidden="true" />
+                </button>
+              );
+            })
+          )}
+        </div>
+        {footer && <div className="lg-scene-picker-footer">{footer}</div>}
+      </div>
+    </Glass>
+  );
+}

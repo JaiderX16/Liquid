@@ -25,6 +25,25 @@ function Settings() {
 }
 ```
 
+For Gaussian splat viewers, Glisse also includes a searchable scene picker that expands from one capsule while preserving its search input, and a compact performance badge:
+
+```tsx
+import { ScenePicker, SplatPerformanceBadge } from "glisse";
+
+<ScenePicker
+  items={[{ id: "courtyard", name: "Courtyard", type: "SPLAT" }]}
+  value={activeScene}
+  onSelect={(scene) => setActiveScene(scene.id)}
+/>
+
+<SplatPerformanceBadge
+  splats={406_000}
+  totalSplats={500_000}
+  fps={131}
+  onExpand={() => setBenchmarkOpen(true)}
+/>
+```
+
 ## Documentation
 
 See every component, with live examples and code, at [glisse.kelvinzhang.ca](https://glisse.kelvinzhang.ca).

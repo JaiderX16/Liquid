@@ -17,6 +17,14 @@ export { Spinner, type SpinnerProps } from "./spinner";
 export { RadioGroup, type RadioGroupItem, type RadioGroupProps } from "./radio-group";
 export { ScrollArea, type ScrollAreaProps } from "./scroll-area";
 export { SearchField, type SearchFieldProps } from "./search-field";
+export { ScenePicker, type ScenePickerItem, type ScenePickerProps } from "./scene-picker";
+export { SplatPerformanceBadge, type SplatPerformanceBadgeProps } from "./splat-performance-badge";
+export {
+  SplatViewerToolbar,
+  type SplatViewerToolbarItem,
+  type SplatViewerToolbarProps,
+  type SplatViewerToolbarSection,
+} from "./splat-viewer-toolbar";
 export {
   SegmentedControl,
   type SegmentedControlItem,

@@ -315,4 +315,3 @@ function rises(trigger: HTMLElement, height: number): boolean {
   const above = at.bottom - height - top;
   return below < 8 && above > below;
 }
-

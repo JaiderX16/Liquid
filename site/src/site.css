@@ -3,13 +3,13 @@
   --window: #fff;
   --window-glass: rgb(230 230 230 / 0.6);
   --window-field: rgb(237 236 235 / 0.6);
-  --window-field-shine: 1;
-  --window-field-edge: rgb(0 0 0 / 0.1);
+  --window-field-shine: 0;
+  --window-field-edge: transparent;
   --window-toggle: rgb(250 250 250 / 0.6);
   --site-sidebar: rgb(236 235 234 / 0.6);
   --site-sidebar-glass: rgb(239 238 237 / 0.6);
-  --site-sidebar-edge: rgb(0 0 0 / 0.16);
-  --site-sidebar-shine: 1;
+  --site-sidebar-edge: transparent;
+  --site-sidebar-shine: 0;
   --thread: #fff;
   --bubble: #e9e9eb;
   --fg: #0a0a0a;
@@ -517,6 +517,13 @@ code {
   background: var(--subtle);
   color: var(--lg-foreground);
 }
+.preview:has(.lg-splat-viewer-tools) {
+  overflow: visible;
+}
+.preview-stage:has(.lg-splat-viewer-tools) {
+  overflow: visible;
+  border-radius: 0 0 13px 13px;
+}
 .backdrop {
   position: absolute;
   inset: 0;
@@ -551,15 +558,12 @@ code {
 .preview-window {
   --lg-glass: var(--window-glass);
 }
-/* A toolbar's buttons keep that shade under the field's rim, which the library
-   gives them with the field's tint. */
+/* A toolbar's buttons keep that shade from the window beneath. */
 .preview-window .lg-toolbar-group.lg-glass {
   --lg-glass: var(--window-glass);
 }
-/* What lies on a window's sidebar is macOS's: a search field of the sidebar's
-   own shade in light (234 on 238) and well above it in dark (94 on 45), told
-   from it by its line of light and a hairline; a toggle lighter than the
-   sidebar (245 on 238) with the same two. The toggle is on the sidebar while
+/* What lies on a window's sidebar is macOS's: a search field in the sidebar's
+   own shade, and a toggle lighter than it. The toggle is on the sidebar while
    that's out, or a rail. */
 .preview-window .lg-sidebar[data-state="expanded"] .lg-input {
   --lg-glass: var(--window-field);

@@ -28,6 +28,8 @@
   --lg-track: rgb(59 59 66 / 0.3);
   --lg-rail: rgb(0 0 0 / 0.1);
   --lg-within: rgb(0 0 0 / 0.06);
+  --lg-scene-picker-field: rgb(0 0 0 / 0.06);
+  --lg-scene-picker-index: rgb(0 0 0 / 0.06);
   --lg-within-active: rgb(0 0 0 / 0.11);
   --lg-dialog-action: rgb(0 0 0 / 0.1);
   --lg-dialog-action-active: rgb(0 0 0 / 0.17);
@@ -39,12 +41,9 @@
   --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-/* A field is macOS's glass, fitted to it over 32 colours: its own tint,
-   saturation and gain, a rim lit along its top and bottom, a faint hairline
-   outside it and a faint shade under its top lip. Its
-   placeholder and icon take their colour from the glass, as macOS's do:
-   darker than it by half in light, lighter by half in dark. On drawn glass
-   they're mixed into it; on glass that frosts the page they're laid over it. */
+/* Fields use their own tint, saturation and gain. Their placeholder and icon
+   follow the glass: darker in light, lighter in dark. On drawn glass they're
+   mixed into it; on glass that frosts the page they're laid over it. */
 :where(:root, [data-theme="light"]) {
   --lg-field-glass: rgb(252 252 252 / 0.5);
   --lg-field-glass-active: rgb(236 236 240 / 0.8);
@@ -92,7 +91,7 @@
   --lg-drop: transparent;
   --lg-selection: rgb(255 255 255 / 0.145);
   --lg-tab-selection: transparent;
-  --lg-tab-well: rgb(255 255 255 / 0.14);
+  --lg-tab-well: rgb(0 0 0 / 0.25);
   --lg-tab-vivid: #fff 18%;
   --lg-lens: rgb(255 255 255 / 0.055);
   --lg-lens-drop: transparent;
@@ -110,6 +109,8 @@
   --lg-track: rgb(235 235 245 / 0.3);
   --lg-rail: rgb(255 255 255 / 0.1);
   --lg-within: rgb(255 255 255 / 0.09);
+  --lg-scene-picker-field: rgb(0 0 0 / 0.24);
+  --lg-scene-picker-index: rgb(0 0 0 / 0.24);
   --lg-within-active: rgb(255 255 255 / 0.17);
   --lg-dialog-action: rgb(255 255 255 / 0.15);
   --lg-dialog-action-active: rgb(255 255 255 / 0.24);
@@ -146,7 +147,7 @@
     --lg-drop: transparent;
     --lg-selection: rgb(255 255 255 / 0.145);
     --lg-tab-selection: transparent;
-    --lg-tab-well: rgb(255 255 255 / 0.14);
+    --lg-tab-well: rgb(0 0 0 / 0.25);
     --lg-tab-vivid: #fff 18%;
     --lg-lens: rgb(255 255 255 / 0.055);
     --lg-lens-drop: transparent;
@@ -164,6 +165,8 @@
     --lg-track: rgb(235 235 245 / 0.3);
     --lg-rail: rgb(255 255 255 / 0.1);
     --lg-within: rgb(255 255 255 / 0.09);
+    --lg-scene-picker-field: rgb(0 0 0 / 0.24);
+    --lg-scene-picker-index: rgb(0 0 0 / 0.24);
     --lg-within-active: rgb(255 255 255 / 0.17);
     --lg-dialog-action: rgb(255 255 255 / 0.15);
     --lg-dialog-action-active: rgb(255 255 255 / 0.24);
@@ -173,6 +176,16 @@
   --lg-lens-shine: 1;
     --lg-rim-shine: 0.13;
   }
+}
+
+/* Remove decorative hairlines while keeping focus and semantic states visible. */
+:where(:root, [data-theme="light"], [data-theme="dark"]) {
+  --lg-edge: transparent;
+  --lg-rim-shine: 0;
+  --lg-field-shine: 0;
+  --lg-field-outline: transparent;
+  --lg-field-shade: transparent;
+  --lg-field-inner: transparent;
 }
 
 /* Corners */
@@ -206,8 +219,7 @@
     0 1px 3px var(--lg-drop);
 }
 
-/* Glass that paints its rim (see refraction.ts) draws its edge line there,
-   under the light, which an inset shadow would cover. */
+/* Glass that paints its rim (see refraction.ts) uses only its drop shadow. */
 .lg-glass[data-rim] {
   box-shadow: 0 1px 3px var(--lg-drop);
 }
@@ -378,8 +390,7 @@
 }
 
 /* A button is of the field's glass (see Input), as a pop-up button and a
-   toolbar's groups are: its rim lit along the top and bottom, and its faint
-   hairline outside. Filled or tinted, it keeps its colour under them. */
+   toolbar's groups are. Filled or tinted, it keeps its colour. */
 .lg-button.lg-glass[data-rim] {
   box-shadow:
     inset 0 4px 10px var(--lg-field-inner),
@@ -506,8 +517,8 @@
 .lg-tab:focus-visible,
 .lg-switch:focus-visible,
 .lg-menu-item:focus-visible {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: 2px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 /* Tab bar */
@@ -538,9 +549,8 @@
   pointer-events: none;
 }
 
-/* A tab bar's glass, and a segmented control's, is the field's (see Input):
-   its tint, saturation and gain, its rim lit along the top and bottom, and
-   its faint hairline outside. */
+/* A tab bar's glass, and a segmented control's, takes its tint, saturation
+   and gain from a field. */
 :is(.lg-tab-bar, .lg-segmented) > .lg-tab-bar-glass {
   --lg-glass: var(--lg-field-glass);
   --lg-saturate: var(--lg-field-saturate);
@@ -760,9 +770,10 @@
   transition: opacity 140ms ease;
 }
 
-/* A tab bar's selection: a light grey pill on a dark bar (white at 14%), as
-   messaging apps draw it, and darker than the bar on a light one (253 over
-   white holds a 234). On a light bar it is the grey over the label (--lg-tab-selection);
+/* A tab bar's selection is iOS's: darker than the bar in either theme (a dark
+   bar's 60 over a 30 page holds a 34 selection, a light one's 253 over white
+   a 234), which keeps the selected tab's colour legible over a bright
+   picture. On a light bar it is the grey over the label (--lg-tab-selection);
    on a dark one a well under it (--lg-tab-well), on the tint, so the label
    keeps its colour, and it gives way to the lens as that lifts. The colour is
    iOS's too: lighter than --lg-fill on a dark bar, darker on a light one
@@ -875,7 +886,7 @@
    alone, exactly as the tab bar's. */
 .lg-segmented {
   --lg-tab-width: 84px;
-  --lg-tab-height: var(--lg-control-size, 44px);
+  --lg-tab-height: var(--lg-control-size, 40px);
   --lg-tab-inset: 0px;
   --lg-thumb-inset: 2px;
   --lg-lens-grow-x: 24px;
@@ -955,10 +966,6 @@
   --lg-rim-lit: along;
 }
 
-/* A rim lit along its very edge would be covered by an inset line: the
-   field's edge is a faint hairline outside it instead, a little darker at its
-   ends, where the rim catches no light. macOS draws both about three times as
-   strong, which reads as a border here. */
 .lg-input.lg-glass[data-rim] {
   box-shadow:
     inset 0 4px 10px var(--lg-field-inner),
@@ -1024,8 +1031,8 @@
 }
 
 .lg-input[data-focus-ring] {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: 2px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 /* What's at its far end is quieter than its text, and a key there is drawn
@@ -1370,8 +1377,8 @@
 }
 
 .lg-slider:has(input:focus-visible) .lg-slider-thumb {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: 3px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 .lg-slider:has(input:disabled) {
@@ -1398,7 +1405,7 @@
   width: 200px;
   /* Its options' height and how far in they sit. Its corners are theirs plus that, so they stay concentric. */
   --lg-menu-item-size: 44px;
-  --lg-menu-pad: 8px;
+  --lg-menu-pad: 6px;
   border-radius: calc(var(--lg-menu-item-size) / 2 + var(--lg-menu-pad));
   color: var(--lg-foreground);
   font-size: 14px;
@@ -2123,8 +2130,8 @@ button.lg-sheet-handle::after {
 }
 
 button.lg-sheet-handle:focus-visible {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: 3px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 /* Its grabber and its bar lie over what it holds, which scrolls under
@@ -2161,7 +2168,7 @@ button.lg-sheet-handle:focus-visible {
   max-width: var(--lg-sheet-width, 580px);
   min-height: 0;
   margin: 0 auto;
-  padding: calc(16px + var(--lg-sheet-over, 0px)) 20px 20px;
+  padding: 16px;
   scroll-padding-top: var(--lg-sheet-over, 0px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -2170,6 +2177,549 @@ button.lg-sheet-handle:focus-visible {
 .lg-sheet-panel[data-top] .lg-sheet-body {
   overflow-y: auto;
   touch-action: pan-y;
+}
+
+/* Splat viewer components */
+.lg-scene-picker-panel.lg-glass {
+  position: absolute;
+  left: 50%;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  box-shadow: 0 12px 40px var(--lg-shadow);
+  transform: translateX(-50%);
+  will-change: width, height, bottom, border-radius;
+  transition:
+    width 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-scene-picker-drag-handle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  touch-action: none;
+  cursor: grab;
+  transition: height 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-scene-picker-drag-handle:active {
+  cursor: grabbing;
+}
+
+.lg-scene-picker-drag-handle > span {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--lg-muted);
+  opacity: 0.45;
+}
+
+.lg-scene-picker-panel:not([data-expanded]) .lg-scene-picker-drag-handle {
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lg-scene-picker-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 56px;
+  padding: 0 22px;
+  transition:
+    height 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-scene-picker-search.is-expanded {
+  height: 44px;
+  padding-inline: 16px;
+}
+
+.lg-scene-picker-search-control {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  gap: 12px;
+  border-radius: 999px;
+  color: var(--lg-foreground);
+  cursor: text;
+  transition: background-color 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-scene-picker-search.is-expanded .lg-scene-picker-search-control {
+  padding-inline: 8px;
+  background: var(--lg-scene-picker-field, var(--lg-within));
+}
+
+.lg-scene-picker-search-control[role="button"] {
+  cursor: pointer;
+}
+
+.lg-scene-picker-search-control:focus-visible {
+  outline: none;
+  background: var(--lg-within-active);
+}
+
+.lg-scene-picker-search-control:focus-within:not([role="button"]) {
+  outline: none;
+  background: var(--lg-scene-picker-field, var(--lg-within));
+}
+
+.lg-scene-picker-search-icon,
+.lg-scene-picker-search-back,
+.lg-scene-picker-search-end > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lg-muted);
+}
+
+.lg-scene-picker-search-back,
+.lg-scene-picker-search-end > button {
+  cursor: pointer;
+  transition: color 150ms var(--lg-ease), background-color 150ms var(--lg-ease);
+}
+
+.lg-scene-picker-search-back:hover,
+.lg-scene-picker-search-end > button:hover {
+  background: var(--lg-hover);
+  color: var(--lg-foreground);
+}
+
+.lg-scene-picker-search-icon svg,
+.lg-scene-picker-search-back svg,
+.lg-scene-picker-search-end > button svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.lg-scene-picker-search-control input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 28px;
+  align-self: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--lg-foreground);
+  font: inherit;
+  font-size: 15px;
+  line-height: 28px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.lg-scene-picker-search-control input::placeholder {
+  color: var(--lg-muted);
+  opacity: 0.8;
+}
+
+.lg-scene-picker-search-control input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.lg-scene-picker-search-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  opacity: 1;
+  transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.lg-scene-picker-search-end.is-hidden {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.lg-scene-picker-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 4px 16px 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.lg-scene-picker-panel[data-expanded] .lg-scene-picker-content {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 120ms;
+}
+
+.lg-scene-picker-heading {
+  flex: none;
+  margin: 0;
+  padding: 8px 4px 12px;
+  color: var(--lg-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.lg-scene-picker-list {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+
+.lg-scene-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  color: var(--lg-foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--lg-ease),
+    border-color 150ms var(--lg-ease),
+    color 150ms var(--lg-ease);
+}
+
+.lg-scene-picker-item:focus-visible,
+.lg-splat-performance-action:focus-visible {
+  outline: none;
+  filter: brightness(1.12);
+}
+
+.lg-scene-picker-item-index {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--lg-scene-picker-index, var(--lg-within));
+  color: var(--lg-foreground);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lg-scene-picker-item-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.lg-scene-picker-item-name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-scene-picker-item-type,
+.lg-scene-picker-item-description {
+  color: var(--lg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lg-scene-picker-item-active {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lg-within);
+}
+
+.lg-scene-picker-empty {
+  align-self: center;
+  margin: 0;
+  padding: 24px 8px;
+  color: var(--lg-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.lg-scene-picker-footer {
+  flex: none;
+  padding-top: 8px;
+}
+
+.lg-scene-picker-upload.lg-button {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+}
+
+.lg-splat-performance {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  padding: 6px;
+  border-radius: 999px;
+  color: var(--lg-foreground);
+}
+
+.lg-splat-performance-ring {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lg-within);
+  font-family: var(--lg-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lg-splat-performance-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.lg-splat-performance-ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.lg-splat-performance-track {
+  stroke: var(--lg-edge);
+}
+
+.lg-splat-performance-arc {
+  stroke: var(--lg-fill);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 300ms var(--lg-ease);
+}
+
+.lg-splat-performance-fps {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  padding-inline: 2px;
+  font-family: var(--lg-font-mono, ui-monospace, monospace);
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.lg-splat-performance-fps span + span {
+  color: var(--lg-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.lg-splat-performance > .lg-splat-performance-action.lg-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+
+.lg-splat-performance-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lg-splat-viewer-toolbar {
+  --lg-splat-viewer-toolbar-control-size: 44px;
+  --lg-splat-viewer-toolbar-padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  padding: var(--lg-splat-viewer-toolbar-padding);
+  border-radius: calc(var(--lg-splat-viewer-toolbar-control-size) / 2 + var(--lg-splat-viewer-toolbar-padding));
+  color: var(--lg-foreground);
+}
+
+.lg-splat-viewer-toolbar > .lg-splat-viewer-toolbar-toggle.lg-button,
+.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button {
+  position: relative;
+  z-index: 8;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--lg-splat-viewer-toolbar-control-size);
+  height: var(--lg-splat-viewer-toolbar-control-size);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.lg-splat-viewer-toolbar > .lg-splat-viewer-toolbar-toggle.lg-button {
+  --lg-control-size: var(--lg-splat-viewer-toolbar-control-size);
+}
+
+.lg-splat-viewer-toolbar[data-direction="up"] {
+  flex-direction: column-reverse;
+}
+
+.lg-splat-viewer-toolbar > .lg-splat-viewer-toolbar-toggle.lg-button > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button {
+  --lg-control-size: var(--lg-splat-viewer-toolbar-control-size);
+  transition:
+    background-color 150ms var(--lg-ease),
+    color 150ms var(--lg-ease);
+}
+
+.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button[aria-pressed="true"] {
+  background-color: var(--lg-within);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button:hover:not(:disabled) {
+    z-index: 9;
+  }
+}
+
+.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button:focus-visible {
+  z-index: 9;
+}
+
+.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button:active,
+.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button[aria-pressed="true"] {
+  z-index: 9;
+}
+
+.lg-splat-viewer-toolbar-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-height: 0;
+  margin-top: -4px;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    max-height 280ms var(--lg-ease),
+    margin-top 280ms var(--lg-ease),
+    opacity 180ms ease,
+    visibility 0s linear 280ms;
+}
+
+.lg-splat-viewer-toolbar-panel-open {
+  max-height: 720px;
+  overflow: visible;
+  margin-top: 0;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.lg-splat-viewer-toolbar[data-direction="up"] > .lg-splat-viewer-toolbar-panel {
+  flex-direction: column-reverse;
+  margin-top: 0;
+  margin-bottom: -4px;
+}
+
+.lg-splat-viewer-toolbar[data-direction="up"] .lg-splat-viewer-toolbar-section {
+  flex-direction: column-reverse;
+}
+
+.lg-splat-viewer-toolbar[data-direction="up"] .lg-splat-viewer-toolbar-panel-open {
+  margin-bottom: 0;
+}
+
+.lg-splat-viewer-toolbar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+}
+
+.lg-splat-viewer-toolbar-separator {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--lg-separator);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-scene-picker-panel.lg-glass,
+  .lg-scene-picker-drag-handle,
+  .lg-scene-picker-search,
+  .lg-scene-picker-search-control,
+  .lg-scene-picker-search-end,
+  .lg-scene-picker-item,
+  .lg-splat-performance-arc,
+  .lg-splat-viewer-toolbar-toggle.lg-button,
+  .lg-splat-viewer-toolbar-panel,
+  .lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button {
+    transition: none;
+  }
 }
 
 /* The dialog's card sits in the middle of the window, as a macOS alert:
@@ -2250,6 +2800,11 @@ button.lg-sheet-handle:focus-visible {
 /* A button given its own `size` keeps it. */
 .lg-dialog-actions > .lg-button:not([data-size]) {
   --lg-control-size: var(--lg-dialog-action-size);
+}
+
+.lg-dialog-actions > .lg-button:focus-visible {
+  outline: none;
+  filter: brightness(1.12);
 }
 
 /* Its buttons are of its glass (see Glass on glass), but an alert's glass is
@@ -3468,8 +4023,8 @@ button.lg-sheet-handle:focus-visible {
 .lg-sidebar-group-action:focus-visible,
 .lg-sidebar-menu-action:focus-visible,
 .lg-sidebar-menu-disclosure:focus-visible {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: -2px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 /* Down to its icons: each row is as wide as its icon, with its label cut off
@@ -3692,8 +4247,8 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-toolbar-item:focus-visible {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: -2px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 /* The small controls: a checkbox, radio buttons, a stepper, a pop-up button
@@ -3707,8 +4262,7 @@ button.lg-sheet-handle:focus-visible {
   margin: 0;
   border: 0;
   background: var(--lg-rail) center / 100% no-repeat;
-  /* Empty, it frosts what's behind it as a field does, and has a field's hairline:
-     over a picture it's of the glass beside it, not a faint square. */
+  /* Over a picture it's of the glass beside it, not a faint square. */
   -webkit-backdrop-filter: blur(8px) saturate(var(--lg-field-saturate));
   backdrop-filter: blur(8px) saturate(var(--lg-field-saturate));
   box-shadow:
@@ -3767,8 +4321,8 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-checkbox:focus-visible,
 .lg-radio input:focus-visible {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: 2px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 .lg-radio-group {
@@ -3846,14 +4400,17 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-stepper button:focus-visible {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: -2px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 .lg-stepper svg,
 .lg-select svg {
   width: 16px;
   height: 16px;
+}
+
+.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -3922,8 +4479,8 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-select:has(select:focus-visible) {
-  outline: 2px solid var(--lg-ring);
-  outline-offset: 2px;
+  outline: none;
+  filter: brightness(1.12);
 }
 
 .lg-select[data-disabled] {
@@ -4158,9 +4715,9 @@ button.lg-sheet-handle:focus-visible {
   background-image: var(--lg-rim, none);
 }
 
-/* Out of the panel it's a window button: 48px, at the window's inset. */
+/* Out of the panel it's a window button: 44px, at the window's inset. */
 .lg-sidebar[data-state="collapsed"]:is([data-collapsible="offcanvas"], [data-mobile]) > .lg-sidebar-bar > .lg-sidebar-trigger {
   top: var(--lg-sidebar-inset, 0px);
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
 }

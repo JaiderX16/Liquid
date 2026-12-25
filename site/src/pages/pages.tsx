@@ -1,5 +1,5 @@
 import { Slider } from "glisse";
-import { useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 
 import Captioned from "../examples/backdrop";
 import Corners from "../examples/corners";
@@ -34,7 +34,7 @@ const LENS = [
   { name: "depth", label: "Depth", min: 0.05, max: 1, step: 0.01, from: 0.55, places: 2 },
   { name: "bend", label: "Bend", min: -1, max: 3, step: 0.05, from: 1.7, places: 2 },
   { name: "dispersion", label: "Dispersion", min: 0, max: 3, step: 0.05, from: 1.4, places: 2 },
-  { name: "zoom", label: "Zoom", min: 1, max: 2, step: 0.01, from: 1, places: 2 },
+  { name: "zoom", label: "Zoom", min: 1, max: 2, step: 0.01, from: 1.29, places: 2 },
   { name: "blur", label: "Frost", min: 0, max: 12, step: 0.5, from: 0, places: 1 },
 ] as const;
 type LensSettings = Record<(typeof LENS)[number]["name"], number>;
@@ -85,32 +85,13 @@ function CornersDemo() {
   );
 }
 
-/** The tab bar under a slider for how fast its selection glides to a tapped tab: --lg-tab-speed, 1 as it comes. */
-function TabBarDemo() {
-  const [speed, setSpeed] = useState(1);
-  return (
-    <div style={{ "--lg-tab-speed": speed } as CSSProperties}>
-      <div className="lens-settings" role="group" aria-label="Tab bar">
-        <div>
-          <span>
-            Speed
-            <output>{speed.toFixed(2)}×</output>
-          </span>
-          <Slider aria-label="Speed" min={0.25} max={2} step={0.05} value={speed} onValueChange={setSpeed} />
-        </div>
-      </div>
-      <Example name="tab-bar" scene="ventura" without={["sonoma", "ipad", "sky"]} height={300} />
-    </div>
-  );
-}
-
 function Introduction() {
   return (
     <Page
       title="Introduction"
       lead="Glisse is Apple's Liquid Glass for the web: React components whose glass bends, frosts and lights what's behind it, in Chrome and Safari."
     >
-      <TabBarDemo />
+      <Example name="tab-bar" scene="ventura" without={["sonoma", "ipad", "sky"]} height={300} />
       <LensDemo />
     </Page>
   );
@@ -898,6 +879,80 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "value", type: "number", description: "How far along it is, from 0 to max. Left out, it isn't known, and the bar keeps moving." },
       { name: "max", type: "number", default: "1", description: "The value at which it's done." },
       NATIVE("HTMLAttributes<HTMLDivElement>"),
+    ],
+  },
+  "scene-picker": {
+    title: "Scene Picker",
+    lead: "A scene library that expands out of one search capsule. Its search input stays mounted and changes in place, rather than entering as a separate bottom-up sheet.",
+    usage: `import { ScenePicker } from "glisse";\n\n<ScenePicker\n  items={[\n    { id: "scene", name: "Scene", type: "SPLAT" },\n    { id: "apata-fuente", name: "APATA FUENTE", type: "SPLAT" },\n  ]}\n  value={activeScene}\n  onSelect={(scene) => setActiveScene(scene.id)}\n  searchPlaceholder="Buscar escenas…"\n  triggerLabel="Buscar escenas…"\n  sectionLabel="Biblioteca de escenas"\n/>`,
+    examples: [{ name: "scene-picker", scene: "plain", height: 520 }],
+    props: [
+      { name: "items", type: "ScenePickerItem[]", description: "Scenes with stable ids, names, and optional format labels or descriptions." },
+      { name: "value", type: "string", description: "The selected scene's id." },
+      { name: "onSelect", type: "(item: ScenePickerItem) => void", description: "Called when a scene is chosen." },
+      { name: "open", type: "boolean", description: "Whether the capsule is expanded, when controlled." },
+      { name: "defaultOpen", type: "boolean", default: "false", description: "Whether the capsule starts expanded, when uncontrolled." },
+      { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the capsule expands or collapses." },
+      { name: "title", type: "string", default: `"Scenes"`, description: "The accessible name of the picker." },
+      { name: "triggerLabel", type: "string", default: `"Browse scenes…"`, description: "The accessible name of the collapsed capsule." },
+      { name: "searchPlaceholder", type: "string", default: `"Search scenes…"`, description: "The search field's placeholder and accessible name." },
+      { name: "sectionLabel", type: "string", default: `"Scene library"`, description: "The heading above the scene list." },
+      { name: "emptyMessage", type: "string", default: `"No scenes match your search."`, description: "What appears when the search has no matches." },
+      { name: "footer", type: "ReactNode", description: "Optional content below the scene list, such as an upload action." },
+      { name: "className", type: "string", description: "A class added to the expanding picker panel." },
+    ],
+  },
+  "splat-performance-badge": {
+    title: "Splat Performance Badge",
+    lead: "A compact glass HUD showing active splats, their share of the scene and frames per second.",
+    usage: `import { SplatPerformanceBadge } from "glisse";\n\n<SplatPerformanceBadge splats={406_000} totalSplats={500_000} fps={131} />`,
+    examples: [{ name: "splat-performance-badge", scene: "plain", height: 180 }],
+    props: [
+      { name: "splats", type: "number | null", description: "The number currently drawn; null shows an em dash." },
+      { name: "totalSplats", type: "number", default: "0", description: "The total number of splats, used to fill the ring." },
+      { name: "fps", type: "number | null", description: "The current frame rate; null shows an em dash." },
+      { name: "onExpand", type: "() => void", description: "Adds a button that opens detailed performance information." },
+      { name: "label", type: "string", default: `"Rendering performance"`, description: "The accessible name of the badge." },
+      { name: "expandLabel", type: "string", default: `"Show performance details"`, description: "The expand button's accessible name." },
+      { name: "className", type: "string", description: "A class added to the badge." },
+    ],
+  },
+  "splat-viewer-toolbar": {
+    title: "Splat Viewer Toolbar",
+    lead: "A vertical glass dock with an expanding set of grouped viewer controls, each a Glisse button.",
+        usage: `import { useState } from "react";
+    import { Activity, Menu, Sun, X } from "lucide-react";
+    import { SplatViewerToolbar } from "glisse";
+
+    export function ViewerTools() {
+      const [light, setLight] = useState(false);
+      const [showingPerformance, setShowingPerformance] = useState(false);
+
+      return (
+        <SplatViewerToolbar
+          openIcon={<Menu />}
+          closeIcon={<X />}
+          direction="up"
+          items={[
+            [{ id: "theme", label: "Change appearance", icon: <Sun />, pressed: light, onSelect: () => setLight((value) => !value) }],
+            [{ id: "performance", label: "Performance", icon: <Activity />, pressed: showingPerformance, onSelect: () => setShowingPerformance((value) => !value) }],
+          ]}
+        />
+      );
+    }`,
+    examples: [{ name: "splat-viewer-toolbar", scene: "plain", height: 420 }],
+    props: [
+      { name: "items", type: "SplatViewerToolbarSection[]", description: "Groups of controls. Each item has a stable id, accessible label, icon, onSelect handler, and optional title, pressed, disabled or destructive state. Empty sections are ignored." },
+      { name: "openIcon", type: "ReactNode", description: "The icon shown while the toolbar is collapsed." },
+      { name: "closeIcon", type: "ReactNode", description: "The icon shown while the toolbar is expanded." },
+      { name: "direction", type: `"up" | "down"`, default: `"down"`, description: "The direction the controls expand from the toggle." },
+      { name: "open", type: "boolean", description: "Whether the controls are expanded, when controlled." },
+      { name: "defaultOpen", type: "boolean", default: "false", description: "Whether the controls start expanded, when uncontrolled." },
+      { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the toolbar expands or collapses." },
+      { name: "openLabel", type: "string", default: `"Show viewer tools"`, description: "Accessible label for the collapsed toggle." },
+      { name: "closeLabel", type: "string", default: `"Hide viewer tools"`, description: "Accessible label for the expanded toggle." },
+      { name: "panelId", type: "string", description: "Id for the controls panel, used by aria-controls." },
+      NATIVE("HTMLAttributes<HTMLElement>"),
     ],
   },
   spinner: {
