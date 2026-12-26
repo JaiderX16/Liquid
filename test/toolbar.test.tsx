@@ -25,7 +25,12 @@ test("gathers buttons into groups of glass, and leaves anything else as it is", 
   const groups = screen.getAllByRole("group");
   expect(groups).toHaveLength(2);
   expect(groups[0]!.className).toBe("lg-glass lg-toolbar-group");
+  expect(getComputedStyle(groups[0]!).height).toBe("44px");
+  expect(getComputedStyle(groups[0]!).borderRadius).toBe("22px");
   expect(groups[0]!.querySelectorAll("button")).toHaveLength(2);
+  expect(getComputedStyle(groups[0]!.querySelector("button")!).height).toBe("36px");
+  expect(getComputedStyle(groups[1]!.querySelector("button")!).height).toBe("44px");
+  expect(getComputedStyle(bar).minHeight).toBe("44px");
   expect(bar.querySelector(".lg-toolbar-spacer")).toBeTruthy();
   expect(screen.getByText("Library").parentElement!.className).toBe("lg-toolbar-slot");
 

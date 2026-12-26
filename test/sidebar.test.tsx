@@ -419,8 +419,13 @@ test("keeps a trigger written in the sidebar out of the panel that slides away",
   expect(panel.contains(trigger)).toBe(false);
   expect(trigger.parentElement!.className).toBe("lg-sidebar-bar");
   expect(panel.parentElement!.contains(trigger)).toBe(true);
+  expect(getComputedStyle(trigger).width).toBe("44px");
+  expect(getComputedStyle(trigger).height).toBe("44px");
   // Its room in the header stays.
-  expect(panel.querySelector(".lg-sidebar-trigger-slot")).not.toBeNull();
+  const slot = panel.querySelector<HTMLElement>(".lg-sidebar-trigger-slot");
+  expect(slot).not.toBeNull();
+  expect(getComputedStyle(slot!).width).toBe("44px");
+  expect(getComputedStyle(slot!).height).toBe("44px");
   fireEvent.click(trigger);
   expect(panel.parentElement!.getAttribute("data-state")).toBe("collapsed");
   expect(trigger.getAttribute("aria-expanded")).toBe("false");

@@ -149,6 +149,7 @@ function attach(
     const style = getComputedStyle(bar);
     padding = parseFloat(style.paddingLeft) || 0;
     slot = (bar.clientWidth - padding - (parseFloat(style.paddingRight) || 0)) / tabs.length;
+    if (slot > 0) bar.style.setProperty("--lg-tab-width", `${slot}px`);
     inset = parseFloat(style.getPropertyValue("--lg-thumb-inset")) || 0;
     width = slot - 2 * inset;
     height = lens.offsetHeight;
@@ -349,6 +350,7 @@ function attach(
     if (event.isTrusted && suppressClick && event.detail !== 0) {
       suppressClick = false;
       event.preventDefault();
+      event.stopPropagation();
       return;
     }
     const tab = (event.target as Element).closest<HTMLElement>(".lg-tab");

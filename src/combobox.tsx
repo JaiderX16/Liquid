@@ -44,7 +44,7 @@ export interface ComboboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   onInputValueChange?: (text: string) => void;
   /** Whether an item is listed for what's typed. Defaults to its label holding it, in either case. */
   filter?: (item: ComboboxItem, text: string) => boolean;
-  /** Its field's height: `sm` 28, `md` 32 or `lg` 40 px. With none, its own, or the `size` of the Modal it's in. */
+  /** Its field's height: `sm` 28, `md` 32 or `lg` 44 px. With none, its own, or the `size` of the Modal it's in. */
   size?: "sm" | "md" | "lg";
   /** What the list says when nothing matches. */
   empty?: ReactNode;

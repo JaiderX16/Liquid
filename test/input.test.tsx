@@ -4,6 +4,13 @@ import { expect, test, vi } from "vitest";
 
 import { Input } from "../src";
 
+test("defaults to a 44px field with rounded corners", () => {
+  render(<Input aria-label="Name" />);
+  const field = screen.getByRole("textbox", { name: "Name" }).parentElement!;
+  expect(getComputedStyle(field).height).toBe("var(--lg-control-size, 44px)");
+  expect(getComputedStyle(field).borderRadius).toBe("calc(var(--lg-control-size, 44px) / 2)");
+});
+
 test("types uncontrolled and reports each change", () => {
   const onValueChange = vi.fn();
   render(<Input aria-label="Name" placeholder="Name" onValueChange={onValueChange} />);

@@ -140,6 +140,9 @@ code {
 .site {
   --lg-sidebar-trigger-offset: 24px;
 }
+.site > .lg-sidebar[data-mobile] > .lg-sidebar-bar > .lg-sidebar-trigger {
+  top: calc(var(--lg-sidebar-inset, 0px) + 8px);
+}
 .site-brand {
   display: flex;
   align-items: center;
@@ -471,15 +474,15 @@ code {
   --lg-sidebar-trigger-offset: initial;
   margin: 16px 0 24px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: calc(20px + 9px + 1px);
   overflow: hidden;
 }
 .preview-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 44px;
-  padding: 0 8px;
+  height: 58px;
+  padding: 0 9px;
   border-bottom: 1px solid var(--line);
 }
 .preview .code {
@@ -522,7 +525,7 @@ code {
 }
 .preview-stage:has(.lg-splat-viewer-tools) {
   overflow: visible;
-  border-radius: 0 0 13px 13px;
+  border-radius: 0 0 29px 29px;
 }
 .backdrop {
   position: absolute;

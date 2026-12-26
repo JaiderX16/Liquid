@@ -180,24 +180,33 @@ test("a form's reset puts it back to the value it started with", async () => {
 });
 
 test("the active option is lit by a plate that moves to it, as a menu's, and unlit with nothing active", () => {
-  // jsdom has no layout: each option is 32px tall, under the one before.
+  // jsdom has no layout: each option is 44px tall with a 6px gap.
   const top = vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
-    return this.getAttribute("role") === "option" ? 6 + 32 * [...this.parentElement!.querySelectorAll("[role=option]")].indexOf(this) : 0;
+    return this.getAttribute("role") === "option" ? 6 + 50 * [...this.parentElement!.querySelectorAll("[role=option]")].indexOf(this) : 0;
   });
   const tall = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
-    return this.getAttribute("role") === "option" ? 32 : 0;
+    return this.getAttribute("role") === "option" ? 44 : 0;
   });
   render(<Combobox aria-label="Fruit" items={items} />);
   fireEvent.change(field(), { target: { value: "a" } });
+  const list = screen.getByRole("listbox");
+  expect(getComputedStyle(document.querySelector(".lg-combobox-card")!).borderRadius).toBe("26px");
+  expect(getComputedStyle(list).gap).toBe("6px");
+  expect(getComputedStyle(list).marginBlock).toBe("6px");
+  expect(getComputedStyle(list).borderRadius).toBe("20px");
+  expect(getComputedStyle(list).overflowY).toBe("auto");
+  expect(getComputedStyle(screen.getByRole("option", { name: "Apple" })).minHeight).toBe("44px");
+  expect(getComputedStyle(screen.getByRole("option", { name: "Apple" })).borderRadius).toBe("999px");
   const plate = screen.getByRole("listbox").querySelector<HTMLElement>(".lg-menu-plate")!;
   expect(plate.getAttribute("aria-hidden")).toBe("true");
+  expect(getComputedStyle(plate).borderRadius).toBe("999px");
   // The first lights up in place, on the first of what's listed.
   expect(active()).toBe("Apple");
-  expect([plate.style.opacity, plate.style.transform, plate.style.height]).toEqual(["1", "translateY(6px)", "32px"]);
+  expect([plate.style.opacity, plate.style.transform, plate.style.height]).toEqual(["1", "translateY(6px)", "44px"]);
 
   fireEvent.keyDown(field(), { key: "ArrowDown" });
   expect(active()).toBe("Apricot");
-  expect(plate.style.transform).toBe("translateY(38px)");
+  expect(plate.style.transform).toBe("translateY(56px)");
 
   // Nothing matches: nothing is active, and the plate is gone.
   fireEvent.change(field(), { target: { value: "zzz" } });

@@ -4,6 +4,11 @@ import css from "./styles.css?inline";
 insertStyles(css);
 
 export { Button, type ButtonProps } from "./button";
+export {
+  ChatBotMobile,
+  type ChatBotMobileMessage,
+  type ChatBotMobileProps,
+} from "./chat-bot-mobile";
 export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Combobox, type ComboboxItem, type ComboboxProps } from "./combobox";
 export { ContextMenu, type ContextMenuProps } from "./context-menu";
@@ -11,6 +16,7 @@ export { Dialog, type DialogProps } from "./dialog";
 export { Glass, type GlassProps } from "./glass";
 export { Input, type InputProps } from "./input";
 export { Menu, type MenuEntry, type MenuItem, type MenuProps } from "./menu";
+export { MobileDock, type MobileDockItem, type MobileDockProps } from "./mobile-dock";
 export { Modal, ModalAction, ModalBody, ModalClose, ModalFooter, ModalHeader, ModalTitle, type ModalProps } from "./modal";
 export { Progress, type ProgressProps } from "./progress";
 export { Spinner, type SpinnerProps } from "./spinner";

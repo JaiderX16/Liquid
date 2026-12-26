@@ -334,7 +334,7 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "destructive", type: "boolean", default: "false", description: "Marks an action that deletes or can't be undone." },
       { name: "tint", type: "string", description: "Any CSS colour: the label of a glass button, the fill of a filled one." },
       { name: "loading", type: "boolean", default: "false", description: "Busy with what it was pressed for: a Spinner takes its icon's place, and it takes no presses." },
-      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 40 px. With none, its own, or the size of the Modal it's in." },
+      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 44 px. With none, its own, or the size of the Modal it's in." },
       NATIVE("ButtonHTMLAttributes<HTMLButtonElement>"),
     ],
   },
@@ -761,7 +761,7 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "icon", type: "ReactNode", description: "Shown before the text." },
       { name: "trailing", type: "ReactNode", description: "Shown after the text: a unit, a key, a button." },
       { name: "clearable", type: "boolean", default: "false", description: "Whether it has a button that clears it, once it has text. A search field has one unless this is false." },
-      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 40 px. With none, its own, or the size of the Modal it's in." },
+      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 44 px. With none, its own, or the size of the Modal it's in." },
       NATIVE("InputHTMLAttributes<HTMLInputElement>"),
     ],
   },
@@ -815,7 +815,7 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "inputValue", type: "string", description: "What's typed in the field, when controlled." },
       { name: "onInputValueChange", type: "(text: string) => void", description: "Called as what's typed changes, as to fetch the items that match it." },
       { name: "filter", type: "(item: ComboboxItem, text: string) => boolean", description: "Whether an item is listed for what's typed. Defaults to its label holding it, in either case." },
-      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its field's height: 28, 32 or 40 px. With none, its own, or the size of the Modal it's in." },
+      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its field's height: 28, 32 or 44 px. With none, its own, or the size of the Modal it's in." },
       { name: "empty", type: "ReactNode", default: '"No results"', description: "What the list says when nothing matches." },
       { name: "icon", type: "ReactNode", description: "Shown before the text." },
       { name: "name", type: "string", description: "Submits the chosen value with a form under this name." },
@@ -866,7 +866,7 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "value", type: "string", description: "The chosen item's value, when controlled." },
       { name: "defaultValue", type: "string", description: "The item chosen to start with, when uncontrolled. Defaults to the first." },
       { name: "onValueChange", type: "(value: string) => void", description: "Called as another item is chosen." },
-      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 40 px. With none, its own, or the size of the Modal it's in." },
+      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 44 px. With none, its own, or the size of the Modal it's in." },
       NATIVE("SelectHTMLAttributes<HTMLSelectElement>"),
     ],
   },
@@ -881,11 +881,98 @@ const COMPONENTS: Record<string, Doc> = {
       NATIVE("HTMLAttributes<HTMLDivElement>"),
     ],
   },
+  "chat-bot-mobile": {
+    title: "Mobile Chat",
+    lead: "A reusable chat surface with a scrollable conversation and composer. Place it inside any modal, sheet or page; it creates no surrounding container.",
+    usage: `import { ChatBotMobile, type ChatBotMobileMessage } from "glisse";
+
+const messages: ChatBotMobileMessage[] = [
+  { id: "welcome", role: "assistant", content: "How can I help?" },
+];
+
+<ChatBotMobile
+  messages={messages}
+  onSendMessage={(message) => sendToAssistant(message)}
+/>`,
+    examples: [{ name: "chat-bot-mobile", scene: "sonoma", height: 420 }],
+    props: [
+      { name: "header", type: "ReactNode", description: "Optional content above the conversation, such as a chat title." },
+      { name: "messages", type: "readonly ChatBotMobileMessage[]", default: "[]", description: "Assistant and user messages, each with a stable id, role and ReactNode content." },
+      { name: "onSendMessage", type: "(message: string) => void", description: "Called with a trimmed message. The application owns delivery and updates the messages." },
+      { name: "isTyping", type: "boolean", default: "false", description: "Shows the assistant typing indicator." },
+      { name: "value", type: "string", description: "The composer draft, when controlled." },
+      { name: "defaultValue", type: "string", default: `""`, description: "The initial composer draft, when uncontrolled." },
+      { name: "onValueChange", type: "(value: string) => void", description: "Called when the composer draft changes." },
+      { name: "disabled", type: "boolean", default: "false", description: "Disables the composer and send button." },
+      { name: "placeholder", type: "string", default: `"Escribe un mensaje..."`, description: "The composer placeholder and accessible name." },
+      { name: "emptyMessage", type: "ReactNode", default: `"Start a conversation."`, description: "What appears when there are no messages." },
+      { name: "className", type: "string", description: "A class added to the chat container." },
+      { name: "style", type: "CSSProperties", description: "Inline styles for the chat container." },
+    ],
+  },
+  "post-card": {
+    title: "Post Card",
+    lead: "A social feed post with its author, text, tagged place, media and engagement actions. This app-level component brings its own social services and callbacks.",
+    usage: `import PostCard from "@/components/social/PostCard";
+
+const post = {
+  id: "post-demo",
+  usuario_id: "user-valeria",
+  autor: {
+    id: "user-valeria",
+    nombre_completo: "Valeria Torres",
+    nombre_usuario: "valet",
+    es_verificado: true,
+  },
+  contenido: "Una tarde increíble descubriendo este rincón de la ciudad.",
+  fecha_publicacion: new Date().toISOString(),
+  total_likes: 128,
+  total_comentarios: 8,
+  media: [{ id: "photo-1", url_original: "/images/mirador.jpg" }],
+  spot: { id: "mirador", tipo: "lugar", nombre: "Mirador del Valle" },
+};
+
+<PostCard post={post} user={currentUser} onAbrirPerfil={openProfile} />`,
+    examples: [{ name: "post-card", scene: "sonoma", height: 560 }],
+    props: [
+      { name: "post", type: "Post", description: "The post data, including author, text, media, place and engagement counts." },
+      { name: "user", type: "User | null", description: "The signed-in user; enables social actions such as liking, saving and commenting." },
+      { name: "onAbrirPerfil", type: "(userId: string) => void", description: "Opens the author's profile." },
+      { name: "onArchivado", type: "(postId: string, archived: boolean) => void", description: "Called when the post is archived or restored." },
+      { name: "hideSeparator", type: "boolean", default: "false", description: "Uses a wider-screen separator style." },
+      { name: "className", type: "string", default: `""`, description: "Classes added to the post article." },
+    ],
+    notes: (
+      <p>
+        <code>PostCard.jsx</code> is an application component, not an export from the <code>glisse</code> package. The preview uses sample post data to show its layout.
+      </p>
+    ),
+  },
+  "mobile-dock": {
+    title: "Mobile Dock",
+    lead: "A floating glass bottom navigation bar with a sliding active pill and an expandable sheet above it.",
+    usage: `import { MobileDock } from "glisse";\n\n<MobileDock\n  items={[\n    { id: "home", label: "Home", icon: <HomeIcon />, filled: true },\n    { id: "search", label: "Search", icon: <SearchIcon />, content: <SearchPanel /> },\n    { id: "library", label: "Library", icon: <LayersIcon /> },\n  ]}\n  defaultValue="home"\n/>`,
+    examples: [{ name: "mobile-dock", scene: "sonoma", height: 420 }],
+    props: [
+      { name: "items", type: "MobileDockItem[]", description: "Tabs with id, label, optional icon, filled active style, expandable content and custom height." },
+      { name: "value", type: "string", description: "The active tab's id, when controlled." },
+      { name: "defaultValue", type: "string", description: "The initial active tab's id, when uncontrolled. Defaults to the first item." },
+      { name: "onValueChange", type: "(value: string) => void", description: "Called when another tab is selected." },
+      { name: "expanded", type: "boolean", description: "Whether the sheet above the navigation bar is open, when controlled." },
+      { name: "defaultExpanded", type: "boolean", default: "false", description: "Whether the sheet starts open, when uncontrolled." },
+      { name: "onExpandedChange", type: "(expanded: boolean) => void", description: "Called when the sheet opens or closes." },
+      { name: "header", type: "ReactNode", description: "Optional header rendered above the sheet body when expanded." },
+      { name: "children", type: "ReactNode", description: "Optional custom sheet content (overrides the active item's content)." },
+      { name: "hidden", type: "boolean", default: "false", description: "Slides the dock down out of view." },
+      { name: "sheetHeight", type: "number | string", description: "Explicit height for the expanded sheet." },
+      { name: "className", type: "string", description: "A class added to the outer wrapper." },
+    ],
+  },
   "scene-picker": {
     title: "Scene Picker",
     lead: "A scene library that expands out of one search capsule. Its search input stays mounted and changes in place, rather than entering as a separate bottom-up sheet.",
     usage: `import { ScenePicker } from "glisse";\n\n<ScenePicker\n  items={[\n    { id: "scene", name: "Scene", type: "SPLAT" },\n    { id: "apata-fuente", name: "APATA FUENTE", type: "SPLAT" },\n  ]}\n  value={activeScene}\n  onSelect={(scene) => setActiveScene(scene.id)}\n  searchPlaceholder="Buscar escenas…"\n  triggerLabel="Buscar escenas…"\n  sectionLabel="Biblioteca de escenas"\n/>`,
-    examples: [{ name: "scene-picker", scene: "plain", height: 520 }],
+    examples: [{ name: "scene-picker", scene: "sonoma", height: 520 }],
     props: [
       { name: "items", type: "ScenePickerItem[]", description: "Scenes with stable ids, names, and optional format labels or descriptions." },
       { name: "value", type: "string", description: "The selected scene's id." },
@@ -906,7 +993,7 @@ const COMPONENTS: Record<string, Doc> = {
     title: "Splat Performance Badge",
     lead: "A compact glass HUD showing active splats, their share of the scene and frames per second.",
     usage: `import { SplatPerformanceBadge } from "glisse";\n\n<SplatPerformanceBadge splats={406_000} totalSplats={500_000} fps={131} />`,
-    examples: [{ name: "splat-performance-badge", scene: "plain", height: 180 }],
+    examples: [{ name: "splat-performance-badge", scene: "sonoma", height: 180 }],
     props: [
       { name: "splats", type: "number | null", description: "The number currently drawn; null shows an em dash." },
       { name: "totalSplats", type: "number", default: "0", description: "The total number of splats, used to fill the ring." },
@@ -940,7 +1027,7 @@ const COMPONENTS: Record<string, Doc> = {
         />
       );
     }`,
-    examples: [{ name: "splat-viewer-toolbar", scene: "plain", height: 420 }],
+    examples: [{ name: "splat-viewer-toolbar", scene: "sonoma", height: 420 }],
     props: [
       { name: "items", type: "SplatViewerToolbarSection[]", description: "Groups of controls. Each item has a stable id, accessible label, icon, onSelect handler, and optional title, pressed, disabled or destructive state. Empty sections are ignored." },
       { name: "openIcon", type: "ReactNode", description: "The icon shown while the toolbar is collapsed." },

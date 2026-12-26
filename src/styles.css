@@ -356,8 +356,16 @@
   --lg-control-font: 14px;
 }
 
-/* A field at `lg` is a touch target's height, 44px, where a button stays 40. */
+/* Inputs, buttons and pop-up controls at `lg` are touch targets' height, 44px. */
 .lg-input[data-size="lg"] {
+  --lg-control-size: 44px;
+}
+
+.lg-button[data-size="lg"] {
+  --lg-control-size: 44px;
+}
+
+.lg-select[data-size="lg"] {
   --lg-control-size: 44px;
 }
 
@@ -365,11 +373,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: var(--lg-control-size, 40px);
+  gap: 10px;
+  height: var(--lg-control-size, 44px);
   padding: 0 var(--lg-control-pad, 16px);
   border: 0;
-  border-radius: calc(var(--lg-control-size, 40px) / 2);
+  border-radius: calc(var(--lg-control-size, 44px) / 2);
   color: var(--lg-foreground);
   font: inherit;
   font-size: var(--lg-control-font, 14px);
@@ -405,7 +413,7 @@
 }
 
 .lg-button[data-icon="only"] {
-  width: var(--lg-control-size, 40px);
+  width: var(--lg-control-size, 44px);
   padding: 0;
 }
 
@@ -955,9 +963,9 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 360px;
-  height: var(--lg-control-size, 40px);
+  height: var(--lg-control-size, 44px);
   padding: 0 var(--lg-control-pad, 14px);
-  border-radius: calc(var(--lg-control-size, 40px) / 2);
+  border-radius: calc(var(--lg-control-size, 44px) / 2);
   color: var(--lg-foreground);
   --lg-glass: var(--lg-field-glass);
   --lg-saturate: var(--lg-field-saturate);
@@ -1742,7 +1750,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: 26px;
   overflow: visible;
   color: var(--lg-foreground);
   background: none;
@@ -1784,11 +1792,12 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  gap: 6px;
   max-height: calc(min(var(--lg-combobox-height, 264px), var(--lg-combobox-room, 264px)) - 12px);
   margin-block: 6px;
   margin-inline-end: 3px;
   padding-inline: 6px 3px;
-  border-radius: 14px;
+  border-radius: 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
   /* Where scrollbars always show, a thumb on the glass: no track of the page's colour down the list. */
@@ -1804,6 +1813,7 @@
   left: auto;
   inset-inline-start: 6px;
   width: calc(100% - 9px);
+  border-radius: 999px;
 }
 
 .lg-combobox-option {
@@ -1813,10 +1823,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 32px;
+  min-height: 44px;
   box-sizing: border-box;
   padding: 6px 12px;
-  border-radius: 14px;
+  border-radius: 999px;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -2181,6 +2191,7 @@ button.lg-sheet-handle:focus-visible {
 
 /* Splat viewer components */
 .lg-scene-picker-panel.lg-glass {
+  --lg-scene-picker-motion: 650ms cubic-bezier(0.4, 0, 0.2, 1);
   position: absolute;
   left: 50%;
   z-index: 900;
@@ -2195,10 +2206,10 @@ button.lg-sheet-handle:focus-visible {
   transform: translateX(-50%);
   will-change: width, height, bottom, border-radius;
   transition:
-    width 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    bottom 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    width var(--lg-scene-picker-motion),
+    height var(--lg-scene-picker-motion),
+    bottom var(--lg-scene-picker-motion),
+    border-radius var(--lg-scene-picker-motion);
 }
 
 .lg-scene-picker-drag-handle {
@@ -2209,7 +2220,7 @@ button.lg-sheet-handle:focus-visible {
   height: 16px;
   touch-action: none;
   cursor: grab;
-  transition: height 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: height var(--lg-scene-picker-motion);
 }
 
 .lg-scene-picker-drag-handle:active {
@@ -2238,8 +2249,8 @@ button.lg-sheet-handle:focus-visible {
   height: 56px;
   padding: 0 22px;
   transition:
-    height 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    height var(--lg-scene-picker-motion),
+    padding var(--lg-scene-picker-motion);
 }
 
 .lg-scene-picker-search.is-expanded {
@@ -2258,7 +2269,7 @@ button.lg-sheet-handle:focus-visible {
   border-radius: 999px;
   color: var(--lg-foreground);
   cursor: text;
-  transition: background-color 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--lg-scene-picker-motion);
 }
 
 .lg-scene-picker-search.is-expanded .lg-scene-picker-search-control {
@@ -2272,7 +2283,7 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-scene-picker-search-control:focus-visible {
   outline: none;
-  background: var(--lg-within-active);
+  background: transparent;
 }
 
 .lg-scene-picker-search-control:focus-within:not([role="button"]) {
@@ -2354,7 +2365,7 @@ button.lg-sheet-handle:focus-visible {
   justify-content: center;
   width: 28px;
   opacity: 1;
-  transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  transition: width var(--lg-scene-picker-motion), opacity 180ms ease;
 }
 
 .lg-scene-picker-search-end.is-hidden {
@@ -3306,11 +3317,11 @@ button.lg-sheet-handle:focus-visible {
   --lg-sidebar-slide: calc(var(--lg-sidebar-span) + var(--lg-sidebar-inset, 0px) + 1px);
   --lg-sidebar-trigger-at: max(
     var(--lg-sidebar-trigger-offset, var(--lg-sidebar-inset, 0px)),
-    calc(var(--lg-sidebar-inset, 0px) + var(--lg-sidebar-span) - 56px - var(--lg-sidebar-gone) * var(--lg-sidebar-slide))
+    calc(var(--lg-sidebar-inset, 0px) + var(--lg-sidebar-span) - 60px - var(--lg-sidebar-gone) * var(--lg-sidebar-slide))
   );
   position: absolute;
   z-index: 1;
-  inset-block: calc(var(--lg-sidebar-inset, 0px) + 20px);
+  inset-block: calc(var(--lg-sidebar-inset, 0px) + 16px);
   inset-inline-start: var(--lg-sidebar-trigger-at);
   display: flex;
   align-items: flex-start;
@@ -3338,20 +3349,20 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"]:not([data-mobile]) > .lg-sidebar-bar {
-  inset-inline-start: calc(var(--lg-sidebar-inset, 0px) + (var(--lg-sidebar-width-icon, 50px) - 36px) / 2);
+  inset-inline-start: calc(var(--lg-sidebar-inset, 0px) + (var(--lg-sidebar-width-icon, 50px) - 44px) / 2);
 }
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"][data-side="end"]:not([data-mobile]) > .lg-sidebar-bar {
-  inset-inline: auto calc(var(--lg-sidebar-inset, 0px) + (var(--lg-sidebar-width-icon, 50px) - 36px) / 2);
+  inset-inline: auto calc(var(--lg-sidebar-inset, 0px) + (var(--lg-sidebar-width-icon, 50px) - 44px) / 2);
 }
 
 /* Down a page that scrolls under the panel, it stays in the panel's corner. */
-/* A circle concentric with the panel corner: 38px radius - 18px = 20px in. */
+/* A circle concentric with the panel corner: 38px radius - 22px = 16px in. */
 .lg-sidebar-bar > .lg-sidebar-trigger {
   position: sticky;
-  top: calc(var(--lg-sidebar-inset, 0px) + 20px);
-  width: 36px;
-  height: 36px;
+  top: calc(var(--lg-sidebar-inset, 0px) + 16px);
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 50%;
   corner-shape: round;
@@ -3380,10 +3391,10 @@ button.lg-sheet-handle:focus-visible {
 .lg-sidebar-trigger-slot {
   flex: none;
   align-self: flex-end;
-  width: 36px;
-  height: 36px;
-  /* Where the trigger sits: 20px in from the panel corner, past the 16px padding. */
-  margin-block-start: 4px;
+  width: 44px;
+  height: 44px;
+  /* Where the trigger sits: 16px in from the panel corner, past the 16px padding. */
+  margin-block-start: 0;
   margin-inline-end: -4px;
 }
 
@@ -4098,12 +4109,13 @@ button.lg-sheet-handle:focus-visible {
   }
 }
 
-/* A toolbar's buttons gather into groups, each a capsule of glass 36px
+/* A toolbar's buttons gather into groups, each a capsule of glass 44px
    high, as macOS floats them over a window's content. */
 .lg-toolbar {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   min-width: 0;
   color: var(--lg-foreground);
   font-size: 13px;
@@ -4156,10 +4168,10 @@ button.lg-sheet-handle:focus-visible {
   display: flex;
   flex: none;
   align-items: center;
-  height: 36px;
+  height: 44px;
   gap: 4px;
   padding: 0 4px;
-  border-radius: 18px;
+  border-radius: 22px;
   box-shadow:
     inset 0 0 0 0.5px var(--lg-edge),
     0 2px 8px var(--lg-drop);
@@ -4184,8 +4196,8 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-toolbar .lg-input {
-  height: 36px;
-  border-radius: 18px;
+  height: 44px;
+  border-radius: 22px;
 }
 
 .lg-toolbar .lg-input-clear {
@@ -4197,7 +4209,7 @@ button.lg-sheet-handle:focus-visible {
   place-items: center;
   box-sizing: border-box;
   min-width: 36px;
-  height: 28px;
+  height: 36px;
   margin: 0;
   padding: 0 8px;
   border: 0;
@@ -4220,9 +4232,9 @@ button.lg-sheet-handle:focus-visible {
 
 /* A button alone on its glass is the glass: it fills it, edge to edge. */
 .lg-toolbar-item:only-child {
-  height: 36px;
+  height: 44px;
   margin-inline: -4px;
-  border-radius: 18px;
+  border-radius: 22px;
 }
 
 .lg-toolbar-item:only-child:not([aria-label]) {
@@ -4425,8 +4437,8 @@ button.lg-sheet-handle:focus-visible {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: var(--lg-control-size, 40px);
-  border-radius: calc(var(--lg-control-size, 40px) / 2);
+  height: var(--lg-control-size, 44px);
+  border-radius: calc(var(--lg-control-size, 44px) / 2);
   color: var(--lg-foreground);
   transition: background-color 200ms ease;
   --lg-glass: var(--lg-field-glass);
@@ -4720,4 +4732,291 @@ button.lg-sheet-handle:focus-visible {
   top: var(--lg-sidebar-inset, 0px);
   width: 44px;
   height: 44px;
+}
+
+/* Mobile Dock: floating bottom glass sheet with a sliding pill navigation bar. */
+.lg-mobile-dock-wrap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 900;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: 16px;
+  pointer-events: none;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-mobile-dock-wrap.is-hidden {
+  transform: translateY(calc(100% + 40px));
+}
+
+.lg-mobile-dock-wrap.is-hidden * {
+  pointer-events: none !important;
+}
+
+.lg-mobile-dock.lg-glass {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 460px;
+  height: 72px;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: calc(22px + 8px) calc(22px + 8px) calc(28px + 8px) calc(28px + 8px);
+  color: var(--lg-foreground);
+  box-shadow: 0 8px 32px var(--lg-shadow);
+  pointer-events: auto;
+  transition:
+    height 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lg-mobile-dock.lg-glass.is-expanded {
+  height: var(--lg-mobile-dock-height, min(360px, 70vh));
+  box-shadow: 0 20px 60px -15px var(--lg-shadow);
+}
+
+.lg-mobile-dock-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+
+.lg-mobile-dock.is-expanded > .lg-mobile-dock-content {
+  flex: 1;
+  height: auto;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.lg-mobile-dock-content.is-ready {
+  opacity: 1;
+}
+
+.lg-mobile-dock-header {
+  flex: none;
+  margin-bottom: 8px;
+}
+
+.lg-mobile-dock-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.lg-mobile-dock-body::-webkit-scrollbar {
+  display: none;
+}
+
+.lg-mobile-dock-bar-wrap {
+  flex: none;
+  width: 100%;
+}
+
+.lg-mobile-dock.is-expanded > .lg-mobile-dock-bar-wrap {
+  margin-top: 8px;
+}
+
+.lg-mobile-dock-bar.lg-tab-bar {
+  --lg-tab-height: 48px;
+  --lg-tab-inset: 4px;
+  display: flex;
+  width: 100%;
+}
+
+.lg-mobile-dock-bar.lg-tab-bar > .lg-tab-labels:not(.lg-tab-lensed) {
+  flex: 1;
+  min-width: 0;
+}
+
+.lg-mobile-dock-bar.lg-tab-bar .lg-tab {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.lg-chat-bot-mobile {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+  color: var(--lg-foreground);
+}
+
+.lg-chat-bot-mobile-header {
+  flex: none;
+}
+
+.lg-chat-bot-mobile-send > svg {
+  display: flex;
+  width: 19px;
+  height: 19px;
+}
+
+.lg-chat-bot-mobile-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.lg-chat-bot-mobile-messages::-webkit-scrollbar {
+  display: none;
+}
+
+.lg-chat-bot-mobile-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 6px 12px;
+}
+
+.lg-chat-bot-mobile-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: color-mix(in srgb, var(--lg-foreground) 58%, transparent);
+  text-align: center;
+}
+
+.lg-chat-bot-mobile-message {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.lg-chat-bot-mobile-message[data-role="user"] {
+  justify-content: flex-end;
+}
+
+.lg-chat-bot-mobile-bubble {
+  max-width: min(82%, 440px);
+  padding: 6px 12px;
+  border-radius: 18px 18px 18px 5px;
+  background: color-mix(in srgb, var(--lg-foreground) 9%, transparent);
+  color: var(--lg-foreground);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.lg-chat-bot-mobile-message[data-role="user"] .lg-chat-bot-mobile-bubble {
+  border-radius: 18px 18px 5px 18px;
+  background: var(--lg-blue, #0a84ff);
+  color: #fff;
+}
+
+.lg-chat-bot-mobile-typing {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 34px;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--lg-foreground) 9%, transparent);
+}
+
+.lg-chat-bot-mobile-typing > span:not(.lg-chat-bot-mobile-sr-only) {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+  animation: lg-chat-bot-mobile-pulse 1s ease-in-out infinite alternate;
+}
+
+.lg-chat-bot-mobile-typing > span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.lg-chat-bot-mobile-typing > span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.lg-chat-bot-mobile-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lg-chat-bot-mobile-composer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  gap: 10px;
+}
+
+.lg-chat-bot-mobile-composer > .lg-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  height: 44px;
+  padding: 6px 12px;
+  --lg-control-size: 44px;
+}
+
+.lg-chat-bot-mobile-composer .lg-chat-bot-mobile-send {
+  flex: none;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 50%;
+}
+
+@keyframes lg-chat-bot-mobile-pulse {
+  to {
+    opacity: 1;
+  }
+}
+
+.lg-mobile-dock-bar.lg-tab-bar .lg-tab-copy {
+  flex: none;
+  width: var(--lg-tab-width);
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-mobile-dock-wrap,
+  .lg-mobile-dock.lg-glass,
+  .lg-mobile-dock-content {
+    transition: none;
+  }
+
+  .lg-chat-bot-mobile-typing > span {
+    animation: none;
+  }
 }

@@ -42,6 +42,30 @@ test("expands and collapses around one persistent search input", () => {
   expect(screen.getAllByRole("searchbox")).toHaveLength(1);
 });
 
+test("flattens its bottom corners progressively as it is dragged toward full height", () => {
+  render(<ScenePicker items={items} defaultOpen />);
+  const panel = screen.getByRole("dialog", { name: "Scenes" }) as HTMLElement;
+  const handle = panel.querySelector<HTMLElement>(".lg-scene-picker-drag-handle")!;
+  Object.defineProperties(handle, {
+    setPointerCapture: { value: vi.fn() },
+    hasPointerCapture: { value: () => true },
+    releasePointerCapture: { value: vi.fn() },
+  });
+
+  const half = Number.parseFloat(panel.style.height);
+  const full = Math.max(
+    half + 1,
+    Math.min(Math.round(window.innerHeight * 0.82), Math.max(half + 1, window.innerHeight - 16)),
+  );
+  const movement = (full - half) / 2;
+  fireEvent.pointerDown(handle, { pointerId: 1, clientY: 400 });
+  fireEvent.pointerMove(handle, { pointerId: 1, clientY: 400 - movement });
+
+  expect(panel.style.borderBottomLeftRadius).toBe("16px");
+  expect(panel.style.borderBottomRightRadius).toBe("16px");
+  fireEvent.pointerUp(handle, { pointerId: 1, clientY: 400 - movement });
+});
+
 test("shows the compact active-splat count and keeps unknown readings explicit", () => {
   const onExpand = vi.fn();
   const { rerender } = render(<SplatPerformanceBadge splats={406_000} totalSplats={500_000} fps={131} onExpand={onExpand} />);

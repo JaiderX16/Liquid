@@ -25,7 +25,7 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   style?: CSSProperties;
-  /** Its height: `sm` 28, `md` 32 or `lg` 40 px. With none, its own, or the `size` of the Modal it's in. */
+  /** Its height: `sm` 28, `md` 32 or `lg` 44 px. With none, its own, or the `size` of the Modal it's in. */
   size?: "sm" | "md" | "lg";
 }
 

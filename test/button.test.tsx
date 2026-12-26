@@ -16,6 +16,21 @@ test("is round with only an icon", () => {
   expect(screen.getByRole("button", { name: "Share" }).dataset.icon).toBe("only");
 });
 
+test("its default and large size are 44px with half-height rounded corners", () => {
+  render(
+    <>
+      <Button>Default</Button>
+      <Button size="lg">Large</Button>
+    </>,
+  );
+  const defaultButton = screen.getByRole("button", { name: "Default" });
+  const largeButton = screen.getByRole("button", { name: "Large" });
+  // jsdom leaves the CSS variable's fallback unresolved.
+  expect(getComputedStyle(defaultButton).height).toBe("var(--lg-control-size, 44px)");
+  expect(getComputedStyle(defaultButton).borderRadius).toBe("calc(var(--lg-control-size, 44px) / 2)");
+  expect(getComputedStyle(largeButton).getPropertyValue("--lg-control-size")).toBe("44px");
+});
+
 test("forwards its ref and props", () => {
   const ref = createRef<HTMLButtonElement>();
   render(<Button ref={ref} className="extra" disabled>Save</Button>);

@@ -108,6 +108,17 @@ test("Select shows its first choice, says when another is chosen, and submits it
   expect((screen.getByRole("option", { name: "Automatic" }) as HTMLOptionElement).disabled).toBe(true);
 });
 
+test("Select defaults to 44px and its large size is also 44px", () => {
+  const { rerender } = render(<Select aria-label="Appearance" items={looks} />);
+  const select = screen.getByRole("combobox", { name: "Appearance" });
+  const field = select.parentElement!;
+  expect(getComputedStyle(field).height).toBe("var(--lg-control-size, 44px)");
+  expect(getComputedStyle(field).borderRadius).toBe("calc(var(--lg-control-size, 44px) / 2)");
+
+  rerender(<Select aria-label="Appearance" items={looks} size="lg" />);
+  expect(getComputedStyle(field).getPropertyValue("--lg-control-size")).toBe("44px");
+});
+
 test("Progress says how far along it is, or that it isn't known", () => {
   const { rerender } = render(<Progress aria-label="Uploading" value={30} max={120} />);
   const bar = screen.getByRole("progressbar", { name: "Uploading" });

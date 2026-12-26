@@ -37,6 +37,8 @@ export interface ScenePickerProps {
 type SheetState = "idle" | "half" | "full";
 
 const IDLE_HEIGHT = 56;
+const lerp = (from: number, to: number, amount: number): number =>
+  from + (to - from) * Math.max(0, Math.min(1, amount));
 
 function SearchIcon(): ReactElement {
   return (
@@ -266,30 +268,33 @@ export function ScenePicker({
 
   const geometry = useMemo(() => {
     const width = Math.max(0, viewport.width);
-    if (currentHeight <= idleHeight + 4) {
+    const idleWidth = Math.min(320, Math.max(0, width - 32));
+    const halfWidth = Math.min(580, Math.max(0, width - 24));
+    if (currentHeight <= idleHeight) {
       return {
-        width: Math.min(320, Math.max(0, width - 32)),
+        width: idleWidth,
         bottom: 16,
         topRadius: 28,
         bottomRadius: 28,
       };
     }
-    if (currentHeight <= halfHeight + 4) {
-      const sheetWidth = Math.min(580, Math.max(0, width - 24));
+    if (currentHeight <= halfHeight) {
+      const progress = (currentHeight - idleHeight) / (halfHeight - idleHeight);
       return {
-        width: sheetWidth,
-        bottom: 12,
-        topRadius: 32,
-        bottomRadius: 32,
+        width: lerp(idleWidth, halfWidth, progress),
+        bottom: lerp(16, 12, progress),
+        topRadius: lerp(28, 32, progress),
+        bottomRadius: lerp(28, 32, progress),
       };
     }
+    const progress = (currentHeight - halfHeight) / (fullHeight - halfHeight);
     return {
-      width,
-      bottom: 0,
+      width: lerp(halfWidth, width, progress),
+      bottom: lerp(12, 0, progress),
       topRadius: 32,
-      bottomRadius: 0,
+      bottomRadius: lerp(32, 0, progress),
     };
-  }, [currentHeight, halfHeight, idleHeight, viewport.width]);
+  }, [currentHeight, fullHeight, halfHeight, idleHeight, viewport.width]);
 
   const changeState = (next: SheetState) => {
     const wasOpen = state !== "idle";

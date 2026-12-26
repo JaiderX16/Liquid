@@ -32,6 +32,14 @@ test("its card is glass, like any other", () => {
   expect(document.querySelector(".lg-menu-surface")!.classList.contains("lg-glass")).toBe(true);
 });
 
+test("menu items have a 44px minimum height", () => {
+  render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
+  open();
+
+  const card = document.querySelector<HTMLElement>(".lg-menu-card")!;
+  expect(getComputedStyle(card).getPropertyValue("--lg-menu-item-size").trim()).toBe("44px");
+});
+
 test("closes on Escape and returns focus to the trigger", async () => {
   vi.useFakeTimers();
   render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);

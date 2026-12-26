@@ -29,7 +29,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tint?: string;
   /** Whether it's busy with what it was pressed for. A Spinner takes its icon's place; it keeps its look and its focus, and takes no presses. */
   loading?: boolean;
-  /** Its height: `sm` 28, `md` 32 or `lg` 40 px. With none, its own, or the `size` of the Modal it's in. */
+  /** Its height: `sm` 28, `md` 32 or `lg` 44 px. With none, its own, or the `size` of the Modal it's in. */
   size?: "sm" | "md" | "lg";
 }
 
