@@ -23,6 +23,7 @@ test("closed, it holds nothing; open, it's a modal dialog named by its title, wh
   rerender(<Modal open title="New project" footer={<button>Create</button>}>Fields</Modal>);
   expect(modal().open).toBe(true);
   expect(screen.getByRole("dialog", { name: "New project" })).toBe(modal());
+  expect(getComputedStyle(modal()).getPropertyValue("--lg-dialog-button-size").trim()).toBe("44px");
   const card = document.querySelector(".lg-modal-card")!;
   expect([...card.children].map((child) => child.className)).toEqual(["lg-scroll lg-modal-scroll", "lg-modal-footer", "lg-sheet-bar lg-modal-bar"]);
   expect(screen.getByText("Fields").className).toBe("lg-modal-body");

@@ -66,7 +66,7 @@ export default function Example() {
     <SidebarProvider breakpoint={480} shortcut={false}>
       <Sidebar aria-label="Music" value={page} onValueChange={setPage}>
         <SidebarHeader>
-          <SidebarTrigger />
+          <SidebarTrigger style={{ top: "calc(var(--lg-sidebar-inset, 0px) + 8px)" }} />
           <SearchField aria-label="Search" placeholder="Search" />
         </SidebarHeader>
         {/* The header is 102px deep. */}
@@ -140,8 +140,8 @@ export default function Example() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="lg">
-                <span style={{ flex: "none", display: "grid", placeItems: "center", width: 30, height: 30, borderRadius: 15, background: "#ff375f", color: "#fff", fontWeight: 600 }}>
+              <SidebarMenuButton size="lg" style={{ padding: "7px 8px" }}>
+                <span style={{ flex: "none", display: "grid", placeItems: "center", width: 30, height: 30, borderRadius: "50%", background: "#ff375f", color: "#fff", fontWeight: 600 }}>
                   K
                 </span>
                 <span>Kelvin</span>

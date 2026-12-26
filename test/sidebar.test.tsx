@@ -82,9 +82,36 @@ test("lists its rows under their headings, and marks the one that's open", () =>
   render(<App defaultValue="inbox" />);
   expect(screen.getByRole("navigation", { name: "Mailboxes" })).toBeTruthy();
   expect(screen.getByText("Mail")).toBeTruthy();
-  expect(screen.getByText("12").className).toContain("lg-sidebar-menu-badge");
+  const badge = screen.getByText("12");
+  expect(badge.className).toContain("lg-sidebar-menu-badge");
+  expect(getComputedStyle(badge).top).toBe("50%");
+  expect(getComputedStyle(badge).translate).toBe("0 -50%");
   expect(screen.getByRole("button", { name: "Inbox" }).getAttribute("aria-current")).toBe("page");
   expect(screen.getByRole("button", { name: "Sent" }).getAttribute("aria-current")).toBeNull();
+});
+
+test("large menu buttons are 44px tall, pill-shaped and padded by 16px", () => {
+  render(
+    <App
+      children={
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton size="lg">Kelvin</SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      }
+    />,
+  );
+  const button = screen.getByRole("button", { name: "Kelvin" });
+  expect(getComputedStyle(button).minHeight).toBe("44px");
+  expect(getComputedStyle(button).padding).toBe("6px 16px");
+  expect(getComputedStyle(button).borderRadius).toBe("999px");
 });
 
 test("draws a row as the element it's given", () => {
@@ -222,10 +249,38 @@ test("stays open when it doesn't collapse, or has no provider", () => {
 });
 
 test("down to its icons, a row's tooltip names it while the pointer or the keyboard is on it", () => {
-  render(<App collapsible="icon" provider={{ defaultOpen: false }} />);
+  render(
+    <App
+      collapsible="icon"
+      provider={{ defaultOpen: false }}
+      children={
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton value="inbox" tooltip="Inbox">
+                    <svg aria-hidden="true" />
+                    <span>Inbox</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      }
+    />,
+  );
   expect(room().getAttribute("data-collapsible")).toBe("icon");
   expect(room().getAttribute("data-state")).toBe("collapsed");
   const inbox = screen.getByRole("button", { name: "Inbox" });
+  expect(getComputedStyle(inbox).width).toBe("44px");
+  expect(getComputedStyle(inbox).height).toBe("44px");
+  expect(getComputedStyle(inbox).padding).toBe("6px");
+  expect(getComputedStyle(inbox).justifyContent).toBe("center");
+  expect(getComputedStyle(inbox).gap).toBe("0px");
+  expect(getComputedStyle(inbox.lastElementChild!).position).toBe("absolute");
+  expect(getComputedStyle(room().querySelector(".lg-sidebar-content")!).paddingBottom).toBe("6px");
   expect(screen.queryByRole("tooltip")).toBeNull();
   fireEvent.pointerEnter(inbox);
   expect(screen.getByRole("tooltip").textContent).toBe("Inbox");
@@ -238,6 +293,25 @@ test("down to its icons, a row's tooltip names it while the pointer or the keybo
   fireEvent.click(trigger());
   fireEvent.pointerEnter(inbox);
   expect(screen.queryByRole("tooltip")).toBeNull();
+});
+
+test("keeps the collapsed icon trigger inside a 6px rounded rail", () => {
+  render(
+    <SidebarProvider defaultOpen={false} shortcut={false} breakpoint={0}>
+      <Sidebar aria-label="Places" collapsible="icon">
+        <SidebarHeader>
+          <SidebarTrigger />
+        </SidebarHeader>
+      </Sidebar>
+      <SidebarInset />
+    </SidebarProvider>,
+  );
+  expect(getComputedStyle(room()).getPropertyValue("--lg-sidebar-radius").trim()).toBe("28px");
+  expect(getComputedStyle(room().querySelector(".lg-sidebar-header")!).padding).toBe("6px");
+  const toggle = screen.getByRole("button", { name: "Toggle Sidebar" });
+  expect(toggle.parentElement!.className).toBe("lg-sidebar-bar");
+  expect(getComputedStyle(toggle).width).toBe("44px");
+  expect(getComputedStyle(toggle).height).toBe("44px");
 });
 
 const nested = (

@@ -34,6 +34,7 @@ export default function Example() {
             <Select
               aria-label="Printer"
               defaultValue="studio"
+              size="lg"
               items={[
                 { value: "studio", label: "Studio LaserJet" },
                 { value: "office", label: "Office Colour" },
@@ -73,7 +74,7 @@ export default function Example() {
           <Menu
             aria-label="PDF"
             align="start"
-            style={{ marginInlineEnd: "auto" }}
+            style={{ marginInlineEnd: "auto", "--lg-control-size": "44px" } as CSSProperties}
             items={[
               { label: "Open in Preview" },
               { label: "Save as PDF…" },
@@ -81,8 +82,8 @@ export default function Example() {
               { label: "Send in Mail" },
             ]}
           />
-          <Modal.Close>Cancel</Modal.Close>
-          <Modal.Close variant="filled">Print</Modal.Close>
+          <Modal.Close size="lg">Cancel</Modal.Close>
+          <Modal.Close size="lg" variant="filled">Print</Modal.Close>
         </Modal.Footer>
       </Modal>
     </>

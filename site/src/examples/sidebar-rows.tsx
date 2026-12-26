@@ -58,7 +58,7 @@ export default function Example() {
               {people.map((person) => (
                 <SidebarMenuItem key={person.name}>
                   <SidebarMenuButton size="lg" value={person.name}>
-                    <span style={{ flex: "none", display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 18, background: person.tint, color: "#fff", fontWeight: 600 }}>
+                    <span style={{ flex: "none", display: "grid", placeItems: "center", width: 36, height: 36, marginInlineStart: -10, borderRadius: 18, background: person.tint, color: "#fff", fontWeight: 600 }}>
                       {person.name[0]}
                     </span>
                     <span style={{ display: "grid", gap: 1 }}>

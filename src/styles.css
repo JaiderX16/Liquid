@@ -2839,6 +2839,10 @@ button.lg-sheet-handle:focus-visible {
 /* A modal is a dialog's card grown to hold a form: a bar across its top
    as a sheet's, what it holds scrolling under it, its buttons at the
    trailing end of its bottom edge. */
+.lg-modal {
+  --lg-dialog-button-size: 44px;
+}
+
 .lg-modal-card.lg-dialog-card.lg-glass {
   width: min(100% - 32px, var(--lg-modal-width, 520px));
   max-height: min(100% - 64px, var(--lg-modal-height, 100%));
@@ -2852,7 +2856,7 @@ button.lg-sheet-handle:focus-visible {
   line-height: 1.4;
 }
 
-/* Its bar's and footer's buttons are 48px, unless it or they have a `size`. */
+/* Its bar's and footer's buttons are 44px, unless it or they have a `size`. */
 .lg-modal[data-size] > .lg-modal-card.lg-dialog-card.lg-glass {
   --lg-dialog-action-size: var(--lg-control-size);
 }
@@ -3233,7 +3237,7 @@ button.lg-sheet-handle:focus-visible {
 /* Down to its icons it keeps that much room, and opens to the whole of it. */
 .lg-sidebar-wrapper:has(> .lg-sidebar[data-state="collapsed"][data-collapsible="icon"]),
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"] {
-  --lg-sidebar-room: calc(var(--lg-sidebar-width-icon, 50px) + var(--lg-sidebar-inset, 0px));
+  --lg-sidebar-room: calc(var(--lg-sidebar-width-icon, 56px) + var(--lg-sidebar-inset, 0px));
 }
 
 .lg-sidebar[data-side="end"] {
@@ -3249,7 +3253,8 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"] {
-  width: calc(var(--lg-sidebar-width-icon, 50px) + var(--lg-sidebar-inset, 0px) + 4px);
+  width: calc(var(--lg-sidebar-width-icon, 56px) + var(--lg-sidebar-inset, 0px) + 4px);
+  --lg-sidebar-radius: 28px;
 }
 
 /* In a provider: over the content, which keeps clear of it. */
@@ -3349,11 +3354,16 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"]:not([data-mobile]) > .lg-sidebar-bar {
-  inset-inline-start: calc(var(--lg-sidebar-inset, 0px) + (var(--lg-sidebar-width-icon, 50px) - 44px) / 2);
+  inset-block-start: calc(var(--lg-sidebar-inset, 0px) + 6px);
+  inset-inline-start: calc(var(--lg-sidebar-inset, 0px) + (var(--lg-sidebar-width-icon, 56px) - 44px) / 2);
 }
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"][data-side="end"]:not([data-mobile]) > .lg-sidebar-bar {
-  inset-inline: auto calc(var(--lg-sidebar-inset, 0px) + (var(--lg-sidebar-width-icon, 50px) - 44px) / 2);
+  inset-inline: auto calc(var(--lg-sidebar-inset, 0px) + (var(--lg-sidebar-width-icon, 56px) - 44px) / 2);
+}
+
+.lg-sidebar[data-state="collapsed"][data-collapsible="icon"]:not([data-mobile]) > .lg-sidebar-bar > .lg-sidebar-trigger {
+  top: calc(var(--lg-sidebar-inset, 0px) + 6px);
 }
 
 /* Down a page that scrolls under the panel, it stays in the panel's corner. */
@@ -3530,7 +3540,7 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-panel {
-  width: var(--lg-sidebar-width-icon, 50px);
+  width: var(--lg-sidebar-width-icon, 56px);
 }
 
 /* Where there's no room beside the content it lies over it, with the content
@@ -3919,7 +3929,7 @@ button.lg-sheet-handle:focus-visible {
   margin: 0;
   padding: 6px 14px;
   border: 0;
-  border-radius: 22px;
+  border-radius: 999px;
   font-size: 15px;
   overflow: hidden;
   background: none;
@@ -3944,9 +3954,9 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-sidebar-menu-button[data-size="lg"] {
   gap: 10px;
-  min-height: 46px;
-  padding: 6px 8px;
-  border-radius: 10px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 999px;
 }
 
 /* An icon keeps its size and takes the accent colour, as a macOS sidebar's
@@ -3994,7 +4004,8 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-sidebar-menu-badge {
   position: absolute;
-  top: 0;
+  top: 50%;
+  translate: 0 -50%;
   inset-inline-end: 10px;
   display: flex;
   align-items: center;
@@ -4042,17 +4053,38 @@ button.lg-sheet-handle:focus-visible {
    rather than taken away, so it still has its name; headings, counts and the
    rows under rows are put away. */
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"] :is(.lg-sidebar-header, .lg-sidebar-footer, .lg-sidebar-content) {
-  padding-inline: 8px;
+  padding-inline: 6px;
   overflow-x: hidden;
 }
 
+.lg-sidebar[data-state="collapsed"][data-collapsible="icon"] :is(.lg-sidebar-header, .lg-sidebar-footer) {
+  padding: 6px;
+}
+
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-menu-button {
-  width: 34px;
-  padding-inline: 8px;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+}
+
+.lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-menu-button > span:last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-menu-button[data-size="lg"] {
-  padding-inline: 1px;
+  padding: 6px;
+}
+
+.lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-content {
+  padding-bottom: 6px;
 }
 
 /* A heading keeps its line, so the icons under it stay where they are. */
@@ -4208,12 +4240,12 @@ button.lg-sheet-handle:focus-visible {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  min-width: 36px;
-  height: 36px;
+  min-width: 44px;
+  height: 44px;
   margin: 0;
-  padding: 0 8px;
+  padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 22px;
   background: none;
   color: inherit;
   font: inherit;
@@ -4223,6 +4255,10 @@ button.lg-sheet-handle:focus-visible {
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.lg-toolbar-item[aria-label] {
+  width: 44px;
 }
 
 .lg-toolbar-item > svg {
@@ -4239,6 +4275,33 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-toolbar-item:only-child:not([aria-label]) {
   padding-inline: 14px;
+}
+
+/* A group keeps a round outside edge and straight edges between its buttons. */
+.lg-toolbar-group > .lg-toolbar-item:not(:only-child) {
+  border-radius: 0;
+}
+
+.lg-toolbar-group > .lg-toolbar-item:first-child {
+  margin-inline-start: -4px;
+}
+
+.lg-toolbar-group > .lg-toolbar-item + .lg-toolbar-item {
+  margin-inline-start: -4px;
+}
+
+.lg-toolbar-group > .lg-toolbar-item:last-child {
+  margin-inline-end: -4px;
+}
+
+.lg-toolbar-group > .lg-toolbar-item:not(:only-child):first-child {
+  border-start-start-radius: 22px;
+  border-end-start-radius: 22px;
+}
+
+.lg-toolbar-group > .lg-toolbar-item:not(:only-child):last-child {
+  border-start-end-radius: 22px;
+  border-end-end-radius: 22px;
 }
 
 /* Under the pointer a button darkens a little, at once, as on macOS; one
