@@ -16,11 +16,6 @@ describe("MobileDock", () => {
     expect(screen.getByRole("tab", { name: "Social" }).getAttribute("aria-selected")).toBe("false");
   });
 
-  it("leaves no inset padding around expanded content", () => {
-    const { container } = render(<MobileDock items={items} defaultValue="search" defaultExpanded />);
-    expect(getComputedStyle(container.querySelector(".lg-mobile-dock-content")!).padding).toBe("0px");
-  });
-
   it("switches tabs and calls onValueChange and onExpandedChange", () => {
     const onValueChange = vi.fn();
     const onExpandedChange = vi.fn();

@@ -4768,7 +4768,7 @@ button.lg-sheet-handle:focus-visible {
   height: 72px;
   padding: 8px;
   overflow: hidden;
-  border-radius: calc(22px + 8px) calc(22px + 8px) calc(28px + 8px) calc(28px + 8px);
+  border-radius: 36px;
   color: var(--lg-foreground);
   box-shadow: 0 8px 32px var(--lg-shadow);
   pointer-events: auto;
@@ -4798,6 +4798,7 @@ button.lg-sheet-handle:focus-visible {
 .lg-mobile-dock.is-expanded > .lg-mobile-dock-content {
   flex: 1;
   height: auto;
+  padding: 8px 8px 0;
   visibility: visible;
   pointer-events: auto;
 }
