@@ -864,6 +864,41 @@ code {
   outline-offset: 3px;
 }
 
+.site-settings {
+  margin-top: 32px;
+}
+.site-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.site-setting-copy {
+  max-width: 38rem;
+}
+.site-setting-copy h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.site-setting-copy p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.site-setting > [role="radiogroup"] {
+  flex: none;
+}
+@media (max-width: 600px) {
+  .site-setting {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
 /* The Context Menu example's area. */
 .context-area {
   display: grid;

@@ -61,6 +61,12 @@ const SYMBOLS = {
       <circle cx="11.750" cy="13" r="1.750" />
     </>
   ),
+  settings: (
+    <>
+      <circle cx="9" cy="9" r="2.25" />
+      <path d="M9 2.5v1.25M9 14.25v1.25M15.5 9h-1.25M3.75 9H2.5m11.1-4.6-.9.9m-7.4 7.4-.9.9m9.2 0-.9-.9m-7.4-7.4-.9-.9" />
+    </>
+  ),
   thirds: (
     <>
       <path d="M4 4.500h10A1.500 1.500 0 0 1 15.500 6v6a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 12V6A1.500 1.500 0 0 1 4 4.500zM6.850 4.500v9M11.150 4.500v9" />
@@ -169,6 +175,7 @@ export function Symbol({ name }: { name: SymbolName }) {
 
 /** The symbol beside each page in the navigation. */
 export const SYMBOL_OF: Record<string, SymbolName> = {
+  "/settings": "settings",
   "/": "book",
   "/docs/installation": "download",
   "/docs/theming": "halves",

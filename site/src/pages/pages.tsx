@@ -1,4 +1,4 @@
-import { Slider } from "glisse";
+import { SegmentedControl, Slider, Switch } from "glisse";
 import { useState, type ComponentType, type ReactNode } from "react";
 
 import Captioned from "../examples/backdrop";
@@ -9,6 +9,7 @@ import { Page, Props, type Prop } from "../ui/page";
 import { WALLPAPERS, type WallpaperName } from "../backdrops/wallpaper";
 import { Link } from "../router";
 import { Preview, type Scene } from "../ui/preview";
+import { LENS_CONTROLS, useSiteSettings } from "../settings";
 
 const modules = import.meta.glob<{ default: ComponentType }>("../examples/*.tsx", { eager: true });
 const sources = import.meta.glob<string>("../examples/*.tsx", { eager: true, query: "?raw", import: "default" });
@@ -28,30 +29,19 @@ const NATIVE = (element: string): Prop => ({
   description: "Everything else is passed to the element, including className, style and ref.",
 });
 
-// What the first page's lens is made of, each set by a slider: its size, and five of Glass's custom properties (see Theming).
-const LENS = [
-  { name: "size", label: "Size", min: 80, max: 240, step: 2, from: 150, places: 0 },
-  { name: "depth", label: "Depth", min: 0.05, max: 1, step: 0.01, from: 0.55, places: 2 },
-  { name: "bend", label: "Bend", min: -1, max: 3, step: 0.05, from: 1.7, places: 2 },
-  { name: "dispersion", label: "Dispersion", min: 0, max: 3, step: 0.05, from: 1.4, places: 2 },
-  { name: "zoom", label: "Zoom", min: 1, max: 2, step: 0.01, from: 1.29, places: 2 },
-  { name: "blur", label: "Frost", min: 0, max: 12, step: 0.5, from: 0, places: 1 },
-] as const;
-type LensSettings = Record<(typeof LENS)[number]["name"], number>;
-
 /** A lens to drag about over a picture, under the sliders that set what it's made of. */
 function LensDemo({ height = 420 }: { height?: number }) {
-  const [lens, setLens] = useState(() => Object.fromEntries(LENS.map((setting) => [setting.name, setting.from])) as LensSettings);
+  const { lens, setLensValue } = useSiteSettings();
   return (
     <>
       <div className="lens-settings" role="group" aria-label="Lens">
-        {LENS.map(({ name, label, min, max, step, places }) => (
+        {LENS_CONTROLS.map(({ name, label, min, max, step, places }) => (
           <div key={name}>
             <span>
               {label}
               <output>{lens[name].toFixed(places)}</output>
             </span>
-            <Slider aria-label={label} min={min} max={max} step={step} value={lens[name]} onValueChange={(value) => setLens((now) => ({ ...now, [name]: value }))} />
+            <Slider aria-label={label} min={min} max={max} step={step} value={lens[name]} onValueChange={(value) => setLensValue(name, value)} />
           </div>
         ))}
       </div>
@@ -93,6 +83,61 @@ function Introduction() {
     >
       <Example name="tab-bar" scene="ventura" without={["sonoma", "ipad", "sky"]} height={300} />
       <LensDemo />
+    </Page>
+  );
+}
+
+function Settings() {
+  const { refraction, setRefraction, cornerShape, setCornerShape, pressStretch, setPressStretch } = useSiteSettings();
+  return (
+    <Page title="Settings" lead="Change how liquid glass behaves across every component on this site.">
+      <section className="site-settings">
+        <h2>Liquid glass</h2>
+        <div className="site-setting">
+          <div className="site-setting-copy">
+            <h3>Refraction</h3>
+            <p>Turn off bending across all components. Frost, tint and rim lighting remain.</p>
+          </div>
+          <Switch aria-label="Liquid glass refraction" checked={refraction} onCheckedChange={setRefraction} />
+        </div>
+        <div className="site-setting">
+          <div className="site-setting-copy">
+            <h3>Corner shape</h3>
+            <p>Choose round corners or squircles across all components.</p>
+          </div>
+          <SegmentedControl
+            aria-label="Global corner shape"
+            items={[
+              { value: "round", label: "Round" },
+              { value: "squircle", label: "Squircle" },
+            ]}
+            value={cornerShape}
+            onValueChange={(value) => {
+              if (value === "round" || value === "squircle") setCornerShape(value);
+            }}
+          />
+        </div>
+        <div className="site-setting">
+          <div className="site-setting-copy">
+            <h3>Press stretch</h3>
+            <p>Choose whether glass stretches and squashes while you press and drag.</p>
+          </div>
+          <SegmentedControl
+            aria-label="Global press stretch"
+            items={[
+              { value: "normal", label: "On" },
+              { value: "none", label: "Off" },
+            ]}
+            value={pressStretch}
+            onValueChange={(value) => {
+              if (value === "normal" || value === "none") setPressStretch(value);
+            }}
+          />
+        </div>
+        <h2>Glass tuning</h2>
+        <p>Global values are inherited unless a component sets its own. Size changes the lens preview.</p>
+        <LensDemo />
+      </section>
     </Page>
   );
 }
@@ -1093,6 +1138,10 @@ export interface Route {
 }
 
 export const SECTIONS: { title: string; routes: Route[] }[] = [
+  {
+    title: "Settings",
+    routes: [{ path: "/settings", title: "Settings", render: () => <Settings /> }],
+  },
   {
     title: "Getting started",
     routes: [

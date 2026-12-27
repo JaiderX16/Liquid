@@ -32,6 +32,9 @@
       try {
         var t = localStorage.getItem("glisse-theme");
         if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+        if (localStorage.getItem("glisse-refraction") === "off") document.documentElement.dataset.glisseRefraction = "off";
+        if (localStorage.getItem("glisse-corner-shape") === "squircle") document.documentElement.style.setProperty("--lg-corner-shape", "squircle");
+        if (localStorage.getItem("glisse-press-stretch") === "none") document.documentElement.style.setProperty("--lg-press-stretch", "none");
       } catch (e) {}
     </script>
   </head>

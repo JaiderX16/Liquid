@@ -22,6 +22,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { ROUTES, SECTIONS, TRYOUT } from "./pages/pages";
 import { Link, Router, usePath } from "./router";
+import { SiteSettingsProvider } from "./settings";
 import { Symbol, SYMBOL_OF } from "./ui/symbol";
 import { Wordmark } from "./ui/wordmark";
 
@@ -322,15 +323,17 @@ function Content() {
 
 export function App() {
   return (
-    <Router>
-      {/* ⌘/ or Ctrl+/ shows and hides the sidebar: / alone is the search's. */}
-      <SidebarProvider className="site" breakpoint={860} shortcut="/">
-        <Navigation />
-        <SidebarInset>
-          <Bar />
-          <Content />
-        </SidebarInset>
-      </SidebarProvider>
-    </Router>
+    <SiteSettingsProvider>
+      <Router>
+        {/* ⌘/ or Ctrl+/ shows and hides the sidebar: / alone is the search's. */}
+        <SidebarProvider className="site" breakpoint={860} shortcut="/">
+          <Navigation />
+          <SidebarInset>
+            <Bar />
+            <Content />
+          </SidebarInset>
+        </SidebarProvider>
+      </Router>
+    </SiteSettingsProvider>
   );
 }
