@@ -55,6 +55,10 @@ export function Preview({
   const [scene, setScene] = useState<Scene>(scenes.includes(initial) ? initial : "plain");
   const shown = useShown(scene);
   const [tab, setTab] = useState<"preview" | "code">("preview");
+  // Both stay mounted once shown, and only hide: remounting the live example
+  // (its backdrop, lenses and filters) as the selection glides back stutters it.
+  const [codeShown, setCodeShown] = useState(false);
+  const hidden = tab === "preview" ? undefined : "none";
   const [source, setSource] = useState<string | null>(null);
   const asked = useRef(false);
   // On its way as the pointer or the focus reaches the tabs, so it's there by the time it's shown.
@@ -78,7 +82,10 @@ export function Preview({
           ]}
           value={tab}
           onValueChange={(next) => {
-            if (next === "code") fetchSource();
+            if (next === "code") {
+              fetchSource();
+              setCodeShown(true);
+            }
             setTab(next as "preview" | "code");
           }}
         />
@@ -98,17 +105,20 @@ export function Preview({
           </div>
         )}
       </div>
-      {tab === "preview" && bleed ? (
-        <div className="preview-stage preview-window" style={{ height }}>
+      {bleed ? (
+        <div className="preview-stage preview-window" style={{ height, display: hidden }}>
           {children}
         </div>
-      ) : tab === "preview" ? (
-        <div className="preview-stage" style={{ height }} data-theme={shown === "plain" ? undefined : "dark"}>
+      ) : (
+        <div className="preview-stage" style={{ height, display: hidden }} data-theme={shown === "plain" ? undefined : "dark"}>
           <Backdrop scene={shown} />
           <div className="preview-content">{children}</div>
         </div>
-      ) : (
-        <Code>{source ?? ""}</Code>
+      )}
+      {codeShown && (
+        <div hidden={tab !== "code"}>
+          <Code>{source ?? ""}</Code>
+        </div>
       )}
     </figure>
   );

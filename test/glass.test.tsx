@@ -898,7 +898,8 @@ test("glass changing size keeps its rim from a small tile's corners, and is fitt
   boxes = { glass: new DOMRect(0, 0, 160, 100) };
   tell();
   expect(glass.style.getPropertyValue("--lg-rim")).toMatch(/^url\("data:image\/svg\+xml,.*width%3D'160'/);
-  expect(drawn()).toBe(before + 1);
+  // At most one tile, shared by both: it may already be drawn, as the rim follows its size from the first.
+  expect(drawn()).toBeLessThanOrEqual(before + 1);
   expect(glass.style.getPropertyValue("--lg-filter")).toBe(filter);
 
   // Still for long enough: its own rim, and its bend fitted to its new size.
@@ -908,6 +909,21 @@ test("glass changing size keeps its rim from a small tile's corners, and is fitt
   expect(glass.style.getPropertyValue("--lg-rim")).toMatch(/^url\("data:image\/png/);
   expect(glass.style.getPropertyValue("--lg-filter")).not.toBe(filter);
   vi.useRealTimers();
+});
+
+test("glass not yet fitted keeps its rim to its shape as it grows, as a menu's card out of its round trigger", () => {
+  browse(CHROME);
+  const sized = neverIdle();
+  // Out of the window, so its fitting waits for the page to be idle, which it never is.
+  boxes = { glass: new DOMRect(0, 5000, 44, 44) };
+  render(<Glass data-testid="glass" />);
+  const glass = screen.getByTestId("glass");
+  const tell = () => sized.forEach((callback) => callback());
+  tell();
+  boxes = { glass: new DOMRect(0, 5000, 220, 180) };
+  tell();
+  expect(glass.style.getPropertyValue("--lg-filter")).toBe("");
+  expect(glass.style.getPropertyValue("--lg-rim")).toMatch(/^url\("data:image\/svg\+xml,.*width%3D'220'/);
 });
 
 test("glass grown past the size its bend was drawn for only frosts until it's still, then bends again", () => {

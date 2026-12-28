@@ -416,6 +416,10 @@ function refitting(element: HTMLElement, fit: () => void, properties: string[], 
   };
   const observer = new ResizeObserver(() => {
     sized?.();
+    // Its rim keeps to its shape before it's fitted too: one painted for its
+    // first size and stretched over the next (a menu's trigger-sized circle
+    // over its card) shows as another shape, an oval, until the page is idle.
+    if (!fitted) resized?.();
     // Drawn glass already waiting keeps its turn: put off at each new size, a
     // card's wouldn't be drawn until it had opened, where idle time is only a wait.
     if (!fitted && seen && !patient) return;
