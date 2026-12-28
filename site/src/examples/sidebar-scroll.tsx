@@ -46,8 +46,8 @@ export default function Example() {
           <SidebarTrigger />
           <SearchField aria-label="Find a folder" placeholder="Search" value={sought} onValueChange={setSought} />
         </SidebarHeader>
-        {/* The header is 102px deep. */}
-        <ScrollArea bar={102}>
+        {/* The header is 128px deep. */}
+        <ScrollArea bar={128}>
           <SidebarContent>
             {shown.map((group) => (
               <SidebarGroup key={group.title}>
@@ -73,7 +73,7 @@ export default function Example() {
       <SidebarInset className="demo-window">
         <div className="demo">
           <Toolbar aria-label="Folder" className="demo-bar" items={[<ToolbarTitle title={open} subtitle="iCloud" />, "spacer", [{ label: "New Note", icon: <Icon d="M9 3.500v11M3.500 9h11" /> }]]} />
-          <ScrollArea bar={60}>
+          <ScrollArea bar={68}>
             <div className="demo-scroll">
               <p className="demo-muted">Scroll the folders: they pass up behind the search field and go out of focus there.</p>
             </div>

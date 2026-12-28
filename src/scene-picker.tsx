@@ -1,42 +1,63 @@
 import {
+  forwardRef,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
+  type ForwardRefExoticComponent,
+  type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
   type ReactNode,
+  type RefAttributes,
 } from "react";
+
 import { Glass } from "./glass";
 import { cx } from "./internal/cx";
 
 export interface ScenePickerItem {
   id: string;
   name: string;
+  /** What kind of scene it is, such as its format: a small line under its name. */
   type?: string;
   description?: string;
 }
 
-export interface ScenePickerProps {
+export interface ScenePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onSelect" | "title"> {
   items: ScenePickerItem[];
+  /** The `id` of the scene that's showing. */
   value?: string;
   onSelect?: (item: ScenePickerItem) => void;
+  /** Names the picker to those who can't see it. */
   title?: string;
+  /** The search field's placeholder, and its name. */
   searchPlaceholder?: string;
+  /** Names the capsule it's opened from. */
   triggerLabel?: string;
+  /** What it says when no scene matches. */
   emptyMessage?: string;
+  /** The heading over the scenes. */
   sectionLabel?: string;
+  /** Names the button that closes the search. */
+  closeLabel?: string;
+  /** Names the button that empties the search field. */
+  clearLabel?: string;
+  /** What lies under the scenes, such as a button that uploads one. */
   footer?: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  className?: string;
 }
 
 type SheetState = "idle" | "half" | "full";
 
+/** The capsule it opens from, and its corners: half that. */
 const IDLE_HEIGHT = 56;
+const IDLE_RADIUS = IDLE_HEIGHT / 2;
+/** Open, its corners are concentric with the search field and the footer's button: 44px, 16px in from its edges. */
+const OPEN_RADIUS = 44 / 2 + 16;
 const lerp = (from: number, to: number, amount: number): number =>
   from + (to - from) * Math.max(0, Math.min(1, amount));
 
@@ -70,6 +91,8 @@ interface SearchBarProps {
   value: string;
   placeholder: string;
   triggerLabel: string;
+  closeLabel: string;
+  clearLabel: string;
   onChange: (value: string) => void;
   onExpand: () => void;
   onCollapse: () => void;
@@ -80,6 +103,8 @@ function SearchBar({
   value,
   placeholder,
   triggerLabel,
+  closeLabel,
+  clearLabel,
   onChange,
   onExpand,
   onCollapse,
@@ -111,7 +136,7 @@ function SearchBar({
   };
 
   return (
-    <div className={cx("lg-scene-picker-search", expanded && "is-expanded")}>
+    <div className="lg-scene-picker-search">
       <div
         ref={controlRef}
         className="lg-scene-picker-search-control"
@@ -126,7 +151,7 @@ function SearchBar({
           <button
             type="button"
             className="lg-scene-picker-search-back"
-            aria-label="Close search"
+            aria-label={closeLabel}
             onClick={onCollapse}
           >
             <BackIcon />
@@ -150,9 +175,9 @@ function SearchBar({
           spellCheck={false}
           onChange={(event) => onChange(event.target.value)}
         />
-        <div className={cx("lg-scene-picker-search-end", !expanded && "is-hidden")}>
+        <div className="lg-scene-picker-search-end">
           {value && expanded ? (
-            <button type="button" aria-label="Clear search" onClick={handleClear}>
+            <button type="button" aria-label={clearLabel} onClick={handleClear}>
               <ClearIcon />
             </button>
           ) : (
@@ -199,7 +224,15 @@ function getSheetHeight(state: SheetState, containerHeight: number): number {
   return Math.max(half + 1, Math.min(desired, Math.max(half + 1, containerHeight - 16)));
 }
 
-export function ScenePicker({
+/**
+ * A library of scenes that opens out of one capsule of glass: a search field
+ * over a list, which a drag on its grabber raises to the whole height or puts
+ * away again.
+ */
+export const ScenePicker: ForwardRefExoticComponent<ScenePickerProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  ScenePickerProps
+>(function ScenePicker({
   items,
   value,
   onSelect,
@@ -208,12 +241,16 @@ export function ScenePicker({
   triggerLabel = "Browse scenes…",
   emptyMessage = "No scenes match your search.",
   sectionLabel = "Scene library",
+  closeLabel = "Close search",
+  clearLabel = "Clear search",
   footer,
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
   className,
-}: ScenePickerProps): ReactElement {
+  style,
+  ...props
+}, forwardedRef) {
   const [ownState, setOwnState] = useState<SheetState>(defaultOpen ? "half" : "idle");
   const [query, setQuery] = useState("");
   const [viewport, setViewport] = useState(() => ({
@@ -222,6 +259,7 @@ export function ScenePicker({
   }));
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(forwardedRef, () => panelRef.current!);
   const startY = useRef(0);
   const startHeight = useRef(IDLE_HEIGHT);
   const liveDragHeight = useRef(IDLE_HEIGHT);
@@ -248,11 +286,10 @@ export function ScenePicker({
 
   const isOpen = controlledOpen ?? ownState !== "idle";
   const state: SheetState = isOpen ? (ownState === "full" ? "full" : "half") : "idle";
-  const idleHeight = IDLE_HEIGHT;
   const halfHeight = getSheetHeight("half", viewport.height);
   const fullHeight = Math.max(halfHeight + 1, getSheetHeight("full", viewport.height));
   const currentHeight = dragHeight ?? getSheetHeight(state, viewport.height);
-  const expanded = currentHeight > idleHeight + 4;
+  const expanded = currentHeight > IDLE_HEIGHT + 4;
 
   useEffect(() => {
     if (!isOpen) setQuery("");
@@ -270,31 +307,31 @@ export function ScenePicker({
     const width = Math.max(0, viewport.width);
     const idleWidth = Math.min(320, Math.max(0, width - 32));
     const halfWidth = Math.min(580, Math.max(0, width - 24));
-    if (currentHeight <= idleHeight) {
+    if (currentHeight <= IDLE_HEIGHT) {
       return {
         width: idleWidth,
         bottom: 16,
-        topRadius: 28,
-        bottomRadius: 28,
+        topRadius: IDLE_RADIUS,
+        bottomRadius: IDLE_RADIUS,
       };
     }
     if (currentHeight <= halfHeight) {
-      const progress = (currentHeight - idleHeight) / (halfHeight - idleHeight);
+      const progress = (currentHeight - IDLE_HEIGHT) / (halfHeight - IDLE_HEIGHT);
       return {
         width: lerp(idleWidth, halfWidth, progress),
         bottom: lerp(16, 12, progress),
-        topRadius: lerp(28, 32, progress),
-        bottomRadius: lerp(28, 32, progress),
+        topRadius: lerp(IDLE_RADIUS, OPEN_RADIUS, progress),
+        bottomRadius: lerp(IDLE_RADIUS, OPEN_RADIUS, progress),
       };
     }
     const progress = (currentHeight - halfHeight) / (fullHeight - halfHeight);
     return {
       width: lerp(halfWidth, width, progress),
       bottom: lerp(12, 0, progress),
-      topRadius: 32,
-      bottomRadius: lerp(32, 0, progress),
+      topRadius: OPEN_RADIUS,
+      bottomRadius: lerp(OPEN_RADIUS, 0, progress),
     };
-  }, [currentHeight, fullHeight, halfHeight, idleHeight, viewport.width]);
+  }, [currentHeight, fullHeight, halfHeight, viewport.width]);
 
   const changeState = (next: SheetState) => {
     const wasOpen = state !== "idle";
@@ -315,7 +352,7 @@ export function ScenePicker({
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
     const nextHeight = Math.max(
-      idleHeight,
+      IDLE_HEIGHT,
       Math.min(fullHeight, startHeight.current + startY.current - event.clientY),
     );
     liveDragHeight.current = nextHeight;
@@ -328,7 +365,7 @@ export function ScenePicker({
     }
     const height = liveDragHeight.current;
     setDragHeight(null);
-    if (height <= (idleHeight + halfHeight) / 2) {
+    if (height <= (IDLE_HEIGHT + halfHeight) / 2) {
       changeState("idle");
     } else if (height <= (halfHeight + fullHeight) / 2) {
       changeState("half");
@@ -344,10 +381,45 @@ export function ScenePicker({
     setDragHeight(null);
   };
 
-  const handleSelect = (item: ScenePickerItem) => {
-    onSelect?.(item);
-    changeState("idle");
-  };
+  // Read as a scene is chosen, so that the list below needn't be drawn again for a new one.
+  const select = useRef<(item: ScenePickerItem) => void>(() => {});
+  useEffect(() => {
+    select.current = (item) => {
+      onSelect?.(item);
+      changeState("idle");
+    };
+  });
+
+  // The panel renders at every step of a drag: its scenes are the same throughout.
+  const list = useMemo(() => {
+    if (filteredItems.length === 0) return <p className="lg-scene-picker-empty" role="status">{emptyMessage}</p>;
+    const places = new Map(items.map((item, index) => [item, index + 1]));
+    return filteredItems.map((item) => {
+      const number = String(places.get(item)).padStart(2, "0");
+      const accessibleName = `${number} ${item.name}${item.type ? ` ${item.type}` : ""}`;
+      return (
+        <button
+          type="button"
+          className="lg-scene-picker-item"
+          aria-label={accessibleName}
+          aria-pressed={item.id === value}
+          data-selected={item.id === value ? "" : undefined}
+          key={item.id}
+          onClick={() => select.current(item)}
+        >
+          <span className="lg-scene-picker-item-index">{number}</span>
+          <span className="lg-scene-picker-item-copy">
+            <span className="lg-scene-picker-item-name">{item.name}</span>
+            {item.type && <span className="lg-scene-picker-item-type">{item.type}</span>}
+            {item.description && (
+              <span className="lg-scene-picker-item-description">{item.description}</span>
+            )}
+          </span>
+          <span className="lg-scene-picker-item-active" aria-hidden="true" />
+        </button>
+      );
+    });
+  }, [items, filteredItems, value, emptyMessage]);
 
   return (
     <Glass
@@ -356,8 +428,9 @@ export function ScenePicker({
       role={expanded ? "dialog" : "group"}
       aria-label={title}
       aria-modal={expanded ? false : undefined}
-      data-expanded={expanded ? "true" : undefined}
+      data-expanded={expanded ? "" : undefined}
       style={{
+        ...style,
         bottom: `${geometry.bottom}px`,
         height: `${currentHeight}px`,
         width: `${geometry.width}px`,
@@ -367,6 +440,7 @@ export function ScenePicker({
         borderBottomRightRadius: `${geometry.bottomRadius}px`,
         transition: dragHeight === null ? undefined : "none",
       }}
+      {...props}
     >
       <DragHandle
         onPointerDown={handlePointerDown}
@@ -379,6 +453,8 @@ export function ScenePicker({
         value={query}
         placeholder={searchPlaceholder}
         triggerLabel={triggerLabel}
+        closeLabel={closeLabel}
+        clearLabel={clearLabel}
         onChange={setQuery}
         onExpand={() => changeState("half")}
         onCollapse={() => changeState("idle")}
@@ -390,38 +466,10 @@ export function ScenePicker({
       >
         <div className="lg-scene-picker-heading">{sectionLabel}</div>
         <div className="lg-scene-picker-list">
-          {filteredItems.length === 0 ? (
-            <p className="lg-scene-picker-empty" role="status">{emptyMessage}</p>
-          ) : (
-            filteredItems.map((item) => {
-              const number = String(items.indexOf(item) + 1).padStart(2, "0");
-              const accessibleName = `${number} ${item.name}${item.type ? ` ${item.type}` : ""}`;
-              return (
-                <button
-                  type="button"
-                  className="lg-scene-picker-item"
-                  aria-label={accessibleName}
-                  aria-pressed={item.id === value}
-                  data-selected={item.id === value ? "" : undefined}
-                  key={item.id}
-                  onClick={() => handleSelect(item)}
-                >
-                  <span className="lg-scene-picker-item-index">{number}</span>
-                  <span className="lg-scene-picker-item-copy">
-                    <span className="lg-scene-picker-item-name">{item.name}</span>
-                    {item.type && <span className="lg-scene-picker-item-type">{item.type}</span>}
-                    {item.description && (
-                      <span className="lg-scene-picker-item-description">{item.description}</span>
-                    )}
-                  </span>
-                  <span className="lg-scene-picker-item-active" aria-hidden="true" />
-                </button>
-              );
-            })
-          )}
+          {list}
         </div>
-        {footer && <div className="lg-scene-picker-footer">{footer}</div>}
+        {footer != null && <div className="lg-scene-picker-footer">{footer}</div>}
       </div>
     </Glass>
   );
-}
+});

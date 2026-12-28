@@ -147,8 +147,8 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 34px;
-  padding-inline-start: 8px;
+  /* In line with the headings and the rows' icons. */
+  padding-inline-start: 14px;
 }
 /* The search field says what brings the caret to it, until it has it. */
 .site-search kbd {
@@ -178,7 +178,7 @@ code {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding-inline-end: 2px;
+  padding-inline: 5px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -231,12 +231,12 @@ code {
   }
 }
 .site-none {
-  margin: 4px 8px;
+  margin: 4px 14px;
   color: var(--muted);
 }
 .site-credit {
   align-self: start;
-  padding: 2px 8px;
+  padding: 2px 14px;
   color: var(--muted);
   font-size: 13px;
   text-decoration: none;
@@ -474,14 +474,15 @@ code {
   --lg-sidebar-trigger-offset: initial;
   margin: 16px 0 24px;
   border: 1px solid var(--line);
-  border-radius: calc(20px + 9px + 1px);
+  /* Concentric with its tabs: 22px, 9px in, inside a 1px line. */
+  border-radius: calc(22px + 9px + 1px);
   overflow: hidden;
 }
 .preview-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 58px;
+  height: 62px;
   padding: 0 9px;
   border-bottom: 1px solid var(--line);
 }
@@ -525,7 +526,11 @@ code {
 }
 .preview-stage:has(.lg-splat-viewer-tools) {
   overflow: visible;
-  border-radius: 0 0 29px 29px;
+  border-radius: 0 0 31px 31px;
+}
+/* Nothing clips it there, so the picture takes the stage's corners itself. */
+.preview-stage:has(.lg-splat-viewer-tools) .backdrop {
+  border-radius: inherit;
 }
 .backdrop {
   position: absolute;
@@ -609,10 +614,10 @@ code {
     0 0 0 0.5px var(--site-sidebar-edge),
     0 1px 3px var(--lg-drop);
 }
-/* Its list scrolls up under its header, 102px deep, and down under its footer, and softens there (see Sidebar): from above the footer, 40px deep, so what is under its text is at its softest. */
+/* Its list scrolls up under its header, 128px deep, and down under its footer, and softens there (see Sidebar): from above the footer, 52px deep, so what is under its text is at its softest. */
 .site-nav {
-  --site-nav-bar: 102px;
-  --site-nav-foot: 64px;
+  --site-nav-bar: 128px;
+  --site-nav-foot: 76px;
 }
 /* Where the panel's glass is a layer under what it holds (WebKit, see Sidebar),
    the field no longer has the panel's tint through it, so it takes it itself. */

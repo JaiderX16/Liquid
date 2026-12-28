@@ -1,3 +1,4 @@
+import { nextFrame, stir } from "./frames";
 import { boxUnits, lensField, shapeOf, tuning, type Lens, type LensOptions, type Shape } from "./lens";
 import { finishOf } from "./optics";
 
@@ -590,6 +591,7 @@ function scene(source: HTMLElement): Scene {
   };
   const mark = () => {
     made.stale = true;
+    stir();
   };
   const observer = new MutationObserver((records) => {
     // The lenses' own canvases aren't the content's.
@@ -629,6 +631,7 @@ function survey(made: Scene, pen: CanvasRenderingContext2D): void {
   const pieces: Piece[] = (made.pieces = []);
   const changed = () => {
     made.version++;
+    stir();
   };
   const visit = (element: Element, alpha: number) => {
     const style = getComputedStyle(element);
@@ -770,13 +773,15 @@ interface Drawn {
 }
 
 const lenses = new Set<Drawn>();
-let ticking = 0;
+let ticking: (() => void) | undefined;
 let frames = 0;
 
 function tick(): void {
   frames++;
   for (const lens of lenses) lens.draw(frames);
-  ticking = lenses.size ? requestAnimationFrame(tick) : 0;
+  // A video and a canvas change without a word.
+  const live = [...scenes.values()].some((made) => made.pieces.some((piece) => piece.live));
+  ticking = lenses.size ? nextFrame(tick, live) : undefined;
 }
 
 const fields = new Map<string, ReturnType<typeof lensField>>();
@@ -835,6 +840,7 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
     if (now === was) return;
     was = now;
     last = "";
+    stir();
   };
 
   // The lens's pull as a texture, drawn once for its shape.
@@ -892,6 +898,7 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
       ].join("|");
       if (key === last) return;
       last = key;
+      stir();
 
       // What's under the glass, as the page lays it out: all the content,
       // painted once, or what's under the glass and a margin round it.
@@ -998,7 +1005,8 @@ export function createDrawnLens(glass: HTMLElement, content: HTMLElement, option
         lenses.add(drawn);
         // Drawn now, not on the next frame: glass first seen would be a frame without its bend.
         drawn.draw(frames);
-        ticking ||= requestAnimationFrame(tick);
+        stir();
+        ticking ??= nextFrame(tick);
       } else {
         layer.remove();
         glass.removeAttribute("data-drawn");

@@ -51,8 +51,8 @@ export default function Example() {
           <SidebarTrigger />
           <SearchField aria-label="Search" placeholder="Search" />
         </SidebarHeader>
-        {/* The header is 102px deep. */}
-        <ScrollArea bar={102}>
+        {/* The header is 128px deep. */}
+        <ScrollArea bar={128}>
           <SidebarContent>
             <SidebarMenu>
               {people.map((person) => (
@@ -87,7 +87,7 @@ export default function Example() {
               [{ label: "Details", icon: <Icon d="M9 15.500a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM9 8.500v4M9 5.500h.01" /> }],
             ]}
           />
-          <ScrollArea bar={60}>
+          <ScrollArea bar={68}>
             <div className="demo-scroll demo-thread">
               <time>Yesterday 18:12</time>
               <p>Did the cards arrive?</p>

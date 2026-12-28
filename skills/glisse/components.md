@@ -7,11 +7,11 @@ Shared conventions:
 - **Value:** `value` (controlled) / `defaultValue` (uncontrolled) / `onValueChange(value)`.
 - **Checked:** `checked` / `defaultChecked` / `onCheckedChange(checked)`.
 - **Open:** `open` / `defaultOpen` / `onOpenChange(open)`.
-- **Size:** `size?: "sm" | "md" | "lg"` is 28 / 32 / 40 px; with none, the control's own, or the `size` of the `Modal` it's in.
+- **Size:** `size?: "sm" | "md" | "lg"` is 28 / 32 / 44 px; with none, the control's own, or the `size` of the `Modal` it's in.
 
 ## Contents
 
-Surfaces: [Glass](#glass) · Actions: [Button](#button), [Menu](#menu), [ContextMenu](#contextmenu) · Choices: [Switch](#switch), [Checkbox](#checkbox), [SegmentedControl](#segmentedcontrol), [RadioGroup](#radiogroup), [Select](#select), [Combobox](#combobox) · Numbers: [Slider](#slider), [Stepper](#stepper) · Text: [Input](#input), [SearchField](#searchfield) · Navigation: [TabBar](#tabbar), [Sidebar](#sidebar), [Toolbar](#toolbar), [ScrollArea](#scrollarea) · Overlays: [Dialog](#dialog), [Modal](#modal), [Sheet](#sheet) · Status: [Progress](#progress), [Spinner](#spinner)
+Surfaces: [Glass](#glass) · Actions: [Button](#button), [Menu](#menu), [ContextMenu](#contextmenu) · Choices: [Switch](#switch), [Checkbox](#checkbox), [SegmentedControl](#segmentedcontrol), [RadioGroup](#radiogroup), [Select](#select), [Combobox](#combobox) · Numbers: [Slider](#slider), [Stepper](#stepper) · Text: [Input](#input), [SearchField](#searchfield) · Navigation: [TabBar](#tabbar), [Sidebar](#sidebar), [Toolbar](#toolbar), [ScrollArea](#scrollarea) · Overlays: [Dialog](#dialog), [Modal](#modal), [Sheet](#sheet) · Status: [Progress](#progress), [Spinner](#spinner) · Ready-made: [ChatBotMobile](#chatbotmobile), [MobileDock](#mobiledock), [ScenePicker](#scenepicker), [SplatPerformanceBadge](#splatperformancebadge), [SplatViewerToolbar](#splatviewertoolbar)
 
 ---
 
@@ -314,7 +314,7 @@ Parts: `SidebarProvider` (holds the sidebar and the content beside it), `Sidebar
 | `SidebarGroup` / `SidebarMenuItem` `collapsible` | `boolean` | | Its label shows and hides its content; with `open` / `defaultOpen` / `onOpenChange`. |
 | `SidebarMenuAction` `showOnHover` | `boolean` | | Shown only while the pointer or keyboard is on its row. |
 
-Custom properties: `--lg-sidebar-width` (240px), `--lg-sidebar-width-icon` (50px), `--lg-sidebar-glass`, `--lg-sidebar-selection`.
+Custom properties: `--lg-sidebar-width` (240px), `--lg-sidebar-width-icon` (56px), `--lg-sidebar-glass`, `--lg-sidebar-selection`.
 
 ## Dialog
 
@@ -414,3 +414,87 @@ Spokes that light in turn while something of unknown length goes on, as on macOS
 | `aria-label` | `string` | `"Loading"` | What it's waiting on. |
 
 In a button, use `Button`'s `loading` instead.
+
+## ChatBotMobile
+
+A conversation with a composer under it, to put in a sheet, a modal or a page; it brings no container of its own. Slug: `chat-bot-mobile`. Element: `div`.
+
+```tsx
+<ChatBotMobile messages={messages} onSendMessage={(text) => send(text)} isTyping={waiting} />
+```
+
+| Prop | Type | Default | |
+| --- | --- | --- | --- |
+| `messages` | `readonly { id: string; role: "assistant" \| "user"; content: ReactNode }[]` | `[]` | |
+| `onSendMessage` | `(message: string) => void` | | Required. The text, trimmed. Add it to `messages` yourself. |
+| `isTyping` | `boolean` | `false` | Shows the assistant typing. |
+| `value` / `defaultValue` / `onValueChange` | `string` | `""` | The draft. |
+| `header` | `ReactNode` | | Above the conversation. |
+| `disabled` | `boolean` | `false` | |
+| `placeholder` / `emptyMessage` / `conversationLabel` / `sendLabel` / `typingLabel` | `string` | in English | Everything it says, to put in another language. `emptyMessage` takes any node. |
+
+## MobileDock
+
+A tab bar floating over the page's foot, which grows into a sheet over the tab that's open. Slug: `mobile-dock`. Element: `div`, laid over the bottom of its nearest positioned ancestor.
+
+```tsx
+<MobileDock aria-label="Main" items={[{ id: "home", label: "Home", icon: <HomeIcon />, filled: true }, { id: "search", label: "Search", icon: <SearchIcon />, content: <Search /> }]} />
+```
+
+| Prop | Type | Default | |
+| --- | --- | --- | --- |
+| `items` | `{ id: string; label: string; icon?: ReactNode; filled?: boolean; content?: ReactNode; height?: number \| string }[]` | | `filled` fills the icon while its tab is active. `content` is what the sheet holds; with none, there's no sheet. |
+| `value` / `defaultValue` / `onValueChange` | `string` | the first item | The active tab's `id`. |
+| `expanded` / `defaultExpanded` / `onExpandedChange` | `boolean` | `false` | The sheet. |
+| `header` | `ReactNode` | | Over what the sheet holds. |
+| `children` | `ReactNode` | | What the sheet holds, whatever the tab. |
+| `sheetHeight` | `number \| string` | the item's `height`, or `min(360px, 70vh)` | |
+| `hidden` | `boolean` | `false` | Slides it out of view. |
+
+## ScenePicker
+
+A library of scenes that opens out of one search capsule. Slug: `scene-picker`. Element: `div`, laid over the bottom of its nearest positioned ancestor.
+
+```tsx
+<ScenePicker items={[{ id: "court", name: "Courtyard", type: "SPLAT" }]} value={scene} onSelect={(item) => setScene(item.id)} />
+```
+
+| Prop | Type | Default | |
+| --- | --- | --- | --- |
+| `items` | `{ id: string; name: string; type?: string; description?: string }[]` | | |
+| `value` | `string` | | The `id` of the scene that's showing. |
+| `onSelect` | `(item: ScenePickerItem) => void` | | It closes after. |
+| `open` / `defaultOpen` / `onOpenChange` | | `defaultOpen: false` | |
+| `footer` | `ReactNode` | | Under the scenes, such as an upload button. |
+| `title` / `searchPlaceholder` / `triggerLabel` / `sectionLabel` / `emptyMessage` / `closeLabel` / `clearLabel` | `string` | in English | Everything it says, to put in another language. |
+
+## SplatPerformanceBadge
+
+A capsule of glass that says how many splats are drawn and how fast. Slug: `splat-performance-badge`. Element: `div`.
+
+```tsx
+<SplatPerformanceBadge splats={406_000} totalSplats={500_000} fps={131} onExpand={showDetails} />
+```
+
+| Prop | Type | Default | |
+| --- | --- | --- | --- |
+| `splats` / `fps` | `number \| null` | | Required. `null` reads as a dash. |
+| `totalSplats` | `number` | `0` | Fills the ring. |
+| `onExpand` | `() => void` | | Adds a button that shows the details. |
+| `label` / `expandLabel` | `string` | in English | |
+
+## SplatViewerToolbar
+
+A column of glass buttons that opens from one, for a viewer's controls. Slug: `splat-viewer-toolbar`. Element: `nav`.
+
+```tsx
+<SplatViewerToolbar openIcon={<MenuIcon />} closeIcon={<CrossIcon />} items={[[{ id: "reset", label: "Reset view", icon: <ResetIcon />, onSelect: reset }]]} />
+```
+
+| Prop | Type | Default | |
+| --- | --- | --- | --- |
+| `items` | `SplatViewerToolbarItem[][]` | | Sections, with a line between. An item is `{ id: string; label: string; title?: string; icon?: ReactNode; onSelect: () => void; pressed?: boolean; disabled?: boolean; destructive?: boolean }`. |
+| `openIcon` / `closeIcon` | `ReactNode` | | Required. The toggle's icons. |
+| `direction` | `"up" \| "down"` | `"down"` | Which way it opens. |
+| `open` / `defaultOpen` / `onOpenChange` | | `defaultOpen: false` | |
+| `openLabel` / `closeLabel` | `string` | in English | |

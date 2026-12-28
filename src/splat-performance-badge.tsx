@@ -1,19 +1,22 @@
-import type { ReactElement, ReactNode } from "react";
+import { forwardRef, type ForwardRefExoticComponent, type HTMLAttributes, type ReactNode, type RefAttributes } from "react";
 
 import { Button } from "./button";
 import { Glass } from "./glass";
 import { cx } from "./internal/cx";
 
-export interface SplatPerformanceBadgeProps {
+export interface SplatPerformanceBadgeProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** Splats currently drawn; null shows an empty reading. */
   splats: number | null;
   /** Total splats in the scene, used to fill the ring. */
   totalSplats?: number;
+  /** Frames per second; null shows an empty reading. */
   fps: number | null;
+  /** Adds a button that shows the details. */
   onExpand?: () => void;
+  /** Names the badge; what it reads is said after it. */
   label?: string;
+  /** Names the button that shows the details. */
   expandLabel?: string;
-  className?: string;
 }
 
 function compact(value: number): string {
@@ -29,7 +32,10 @@ const expandIcon: ReactNode = (
 );
 
 /** A compact glass HUD for active splats and frame rate. */
-export function SplatPerformanceBadge({
+export const SplatPerformanceBadge: ForwardRefExoticComponent<SplatPerformanceBadgeProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  SplatPerformanceBadgeProps
+>(function SplatPerformanceBadge({
   splats,
   totalSplats = 0,
   fps,
@@ -37,7 +43,8 @@ export function SplatPerformanceBadge({
   label = "Rendering performance",
   expandLabel = "Show performance details",
   className,
-}: SplatPerformanceBadgeProps): ReactElement {
+  ...props
+}, ref) {
   const share =
     splats !== null && Number.isFinite(splats) && Number.isFinite(totalSplats) && totalSplats > 0
       ? Math.min(1, Math.max(0, splats / totalSplats))
@@ -48,7 +55,7 @@ export function SplatPerformanceBadge({
   const circumference = 2 * Math.PI * 20.5;
 
   return (
-    <Glass className={cx("lg-splat-performance", className)} role="group" aria-label={accessibleLabel}>
+    <Glass ref={ref} className={cx("lg-splat-performance", className)} role="group" aria-label={accessibleLabel} {...props}>
       <span className="lg-splat-performance-ring" role="img" aria-label={`${displaySplats} active splats`}>
         <svg viewBox="0 0 44 44" aria-hidden="true">
           <circle className="lg-splat-performance-track" cx="22" cy="22" r="20.5" />
@@ -80,4 +87,4 @@ export function SplatPerformanceBadge({
       )}
     </Glass>
   );
-}
+});

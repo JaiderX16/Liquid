@@ -1,3 +1,4 @@
+import { nextFrame, stir } from "./frames";
 import { depthOf, flat, mask, outline, shapeOf, tuning, whenIdle, type Lens, type LensOptions, type Shape } from "./lens";
 
 // Glass over a picture, a video or a canvas draws all of itself. What's
@@ -348,7 +349,10 @@ function decodedAs(picture: HTMLImageElement): string {
   if (decode?.of !== of) {
     const made = { of, done: false };
     decodes.set(picture, (decode = made));
-    const settle = () => void (made.done = true);
+    const settle = () => {
+      made.done = true;
+      stir();
+    };
     picture.decode().then(settle, settle);
   }
   return decode.done ? of : `${of} `;
@@ -375,6 +379,8 @@ function watch(source: Source): void {
   const next = () => {
     if (!source.held) return;
     source.shot!++;
+    // One paused shows another frame as it's sought through.
+    stir();
     video.requestVideoFrameCallback(next);
   };
   video.requestVideoFrameCallback(next);
@@ -389,6 +395,7 @@ function refresh(on: Stage, source: Source, frame: number): boolean {
   // Taken off the page, it's shown as it last was: a canvas removed may have nothing left to read.
   if (!media.isConnected) return !!source.texture;
   if (media instanceof HTMLCanvasElement) painted = true;
+  if (media instanceof HTMLVideoElement && !media.paused) playing = true;
   const own = natural(media);
   if (!own) return !!source.texture;
   const shows = showing(source, frame);
@@ -484,21 +491,23 @@ interface Drawn {
 }
 
 const lenses = new Set<Drawn>();
-let ticking = 0;
+let ticking: (() => void) | undefined;
 let frames = 0;
 // Whether a canvas was read this frame.
 let painted = false;
+// Whether a video was playing this frame.
+let playing = false;
 // A canvas the page draws afresh each frame, as WebGL's is, shows nothing
 // until it's drawn that frame. So over a canvas the next tick is asked for
 // only once this frame's callbacks have asked for theirs, in a task of its
 // own: it then comes after them, whichever of them began first.
-const LATER = -1;
 let after: MessageChannel | undefined;
+const LATER = (): void => {};
 function later(): void {
   if (!after) {
     after = new MessageChannel();
     after.port1.onmessage = () => {
-      if (ticking === LATER) ticking = lenses.size ? requestAnimationFrame(tick) : 0;
+      if (ticking === LATER) ticking = lenses.size ? nextFrame(tick, true) : undefined;
     };
   }
   ticking = LATER;
@@ -507,7 +516,7 @@ function later(): void {
 
 function tick(): void {
   frames++;
-  painted = false;
+  painted = playing = false;
   const on = stage();
   if (on) {
     for (const lens of lenses) lens.draw(on, frames);
@@ -516,9 +525,9 @@ function tick(): void {
     for (const lens of [...lenses]) lens.bar(true);
     lenses.clear();
   }
-  if (!lenses.size) ticking = 0;
+  if (!lenses.size) ticking = undefined;
   else if (painted && typeof MessageChannel !== "undefined") later();
-  else ticking = requestAnimationFrame(tick);
+  else ticking = nextFrame(tick, painted || playing);
 }
 
 const colours = new Map<string, [number, number, number, number]>();
@@ -681,6 +690,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
     was = now;
     last = "";
     masked = "";
+    stir();
   };
 
   const show = (on: boolean) => {
@@ -801,6 +811,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       ].join("|");
       if (key === last) return;
       last = key;
+      stir();
 
       const width = Math.round(at.width * density);
       const height = Math.round(at.height * density);
@@ -876,7 +887,8 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
         lenses.add(drawn);
         // Drawn now, not on the next frame: glass first seen, or just lifted, would be a frame without its bend.
         drawn.draw(stage()!, frames);
-        ticking ||= requestAnimationFrame(tick);
+        stir();
+        ticking ??= nextFrame(tick);
       } else {
         show(false);
         if (replaces) mask(replaces);

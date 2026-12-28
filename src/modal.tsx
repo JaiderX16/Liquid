@@ -38,7 +38,7 @@ export interface ModalProps extends Omit<HTMLAttributes<HTMLDialogElement>, "tit
   footer?: ReactNode;
   /** Whether Escape or a press outside closes it. Its close button always does. */
   dismissible?: boolean;
-  /** The size of every Button, Input, Select, Stepper and Segmented Control inside that sets none: `sm` 28, `md` 32 or `lg` 40 px. */
+  /** The size of every Button, Input, Select, Stepper and Segmented Control inside that sets none: `sm` 28, `md` 32 or `lg` 44 px. */
   size?: "sm" | "md" | "lg";
   children?: ReactNode;
 }
@@ -158,7 +158,7 @@ const part = (node: ReactNode, type: unknown): node is ReactElement<{ children?:
  * what it holds scrolls when it's taller than the window.
  */
 export const Modal: ForwardRefExoticComponent<ModalProps & RefAttributes<HTMLDialogElement>> & ModalParts = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDialogElement, ModalProps>(function Modal(
+  /* @__PURE__ */ forwardRef<HTMLDialogElement, ModalProps>(function Modal(
   {
     open: controlled,
     defaultOpen = false,

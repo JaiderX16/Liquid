@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
+
 import { MobileDock, type MobileDockItem } from "../src";
 
 const items: MobileDockItem[] = [
@@ -50,5 +52,26 @@ describe("MobileDock", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Social" }));
     expect(onExpandedChange).toHaveBeenCalledWith(false);
+  });
+
+  it("fills the icon of a filled item, and only that one", () => {
+    const icons = items.map((item) => ({ ...item, icon: <svg data-testid={item.id} />, filled: item.id === "map" }));
+    const { container } = render(<MobileDock items={icons} defaultValue="map" />);
+    // jsdom can't say what currentColor comes to, so ask which icons the rule that fills them takes.
+    const rule = ":is(.lg-tab[data-selected], .lg-tab-tint) .lg-mobile-dock-icon[data-filled] > svg";
+    expect(document.getElementById("glisse-styles")!.textContent).toContain(`${rule} {`);
+    const filled = (id: string) => container.querySelector(`.lg-tab [data-testid="${id}"]`)!.matches(rule);
+    expect(filled("map")).toBe(true);
+    expect(filled("social")).toBe(false);
+    fireEvent.click(screen.getByRole("tab", { name: "Social" }));
+    expect(filled("map")).toBe(false);
+  });
+
+  it("takes a ref and passes what else it's given to its wrapper", () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<MobileDock ref={ref} items={items} hidden id="dock" className="mine" />);
+    expect(ref.current!.className).toBe("lg-mobile-dock-wrap mine");
+    expect(ref.current!.id).toBe("dock");
+    expect(ref.current!.hasAttribute("data-hidden")).toBe(true);
   });
 });

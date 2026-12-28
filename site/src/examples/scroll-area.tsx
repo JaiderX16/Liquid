@@ -15,7 +15,7 @@ export default function Example() {
         style={{ position: "absolute", inset: "0 0 auto", zIndex: 1, padding: "12px 12px 8px" }}
         items={[<ToolbarTitle title="Notes" subtitle="24 notes" />, "spacer", [{ label: "New Note", icon: <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M9 3.500v11M3.500 9h11" /></svg> }]]}
       />
-      <ScrollArea bar={56}>
+      <ScrollArea bar={64}>
         <div style={{ padding: "4px 16px 16px" }}>
           {Array.from({ length: 24 }, (_, index) => (
             <p key={index} style={{ margin: 0, padding: "10px 0", borderBottom: "1px solid color-mix(in srgb, currentColor 10%, transparent)" }}>

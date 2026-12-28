@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 
+import { nextFrame, stir } from "./frames";
 import { useLayout } from "./layout";
 import {
   createLens,
@@ -18,6 +19,7 @@ import {
   type Shape,
 } from "./lens";
 import { createDrawnLens, drawsLens } from "./drawn";
+import { keep, recall, shed, wear, type Worn } from "./recent";
 import { createOpticLens, drawsWhole } from "./optics";
 import { container, svg } from "./svg";
 
@@ -186,13 +188,14 @@ export function alongRimMap(
 }
 
 const rims = new Map<string, string>();
+const RIMS = 256;
 let palette: CanvasRenderingContext2D | null | undefined;
 
 // The rim's picture for a shape, as a data URL: drawn once, and kept for the
 // next glass of that shape.
 function rimPicture(shape: Shape, shine: number, edge: Colour | null, density: number): string | undefined {
   const key = [shape.width, shape.height, shape.radius, shape.exponent ?? 2, shine, edge ?? "along", density].join("|");
-  let url = rims.get(key);
+  let url = recall(rims, key);
   if (!url) {
     const { columns, rows, data } = edge ? rimMap(shape, shine, density, edge) : alongRimMap(shape, shine, density);
     const canvas = document.createElement("canvas");
@@ -204,7 +207,7 @@ function rimPicture(shape: Shape, shine: number, edge: Colour | null, density: n
     image.data.set(data);
     context.putImageData(image, 0, 0);
     url = canvas.toDataURL();
-    rims.set(key, url);
+    keep(rims, key, url, RIMS);
   }
   return url;
 }
@@ -283,6 +286,12 @@ function swapRim(element: HTMLElement, url: string): void {
   (picture.decode?.() ?? Promise.reject()).then(swap, swap);
 }
 
+// The rim of glass with no light and no edge line, as it is by default: one
+// clear pixel for all of it. Drawn as any other it would be a clear picture
+// the size of the glass, to draw, load and lay over it at each new size. It's
+// not left out: Chromium smooths the edge of a box otherwise with no picture.
+const CLEAR = `url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")`;
+
 // Sets the glass's --lg-rim for its size, corners and page, and marks it
 // data-rim, as its rim now draws its edge line. `moving` is glass whose size
 // is changing from frame to frame; `kept` is glass whose rim is only changing
@@ -296,13 +305,24 @@ function paintRim(element: HTMLElement, moving = false, kept = false): void {
   const shine = Number.isFinite(tuned) ? clamp(tuned, 0, 1) : 0.13;
   // A rim lit along it has its edge drawn outside it, by styles.css.
   const edge = style.getPropertyValue("--lg-rim-lit").trim() === "along" ? null : parseColour(palette, style.getPropertyValue("--lg-edge").trim() || "transparent");
+  if (!shine && !edge?.[3]) return setRim(element, CLEAR);
   const density = Math.min(devicePixelRatio || 1, 3);
   const url = (moving ? slicedRim : rimPicture)(shape, shine, edge, density);
   if (!url) return;
   if (kept && element.hasAttribute("data-rim") && !refractsBackdrop()) return swapRim(element, url);
+  setRim(element, `url("${url}")`);
+}
+
+function setRim(element: HTMLElement, rim: string): void {
   awaited.delete(element);
-  element.style.setProperty("--lg-rim", `url("${url}")`);
-  element.setAttribute("data-rim", "");
+  put(element, "--lg-rim", rim);
+  if (!element.hasAttribute("data-rim")) element.setAttribute("data-rim", "");
+}
+
+// Sets a property of the element's own unless it's that already: it's fitted
+// after every render, and set again it would have all it holds restyled.
+function put(element: HTMLElement, name: string, value: string): void {
+  if (element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value);
 }
 
 // Glass that had no shape when its rim was to be painted, in a dialog yet to
@@ -414,6 +434,10 @@ function refitting(element: HTMLElement, fit: () => void, properties: string[], 
   };
   const observer = new ResizeObserver(() => {
     sized?.();
+    // Its rim keeps to its shape before it's fitted too: one painted for its
+    // first size and stretched over the next (a menu's trigger-sized circle
+    // over its card) shows as another shape, an oval, until the page is idle.
+    if (!fitted) resized?.();
     // Drawn glass already waiting keeps its turn: put off at each new size, a
     // card's wouldn't be drawn until it had opened, where idle time is only a wait.
     if (!fitted && seen && !patient) return;
@@ -632,25 +656,25 @@ export function findBackdrop(element: HTMLElement): HTMLElement | null {
 // by the page's layout, which tells no one. Glass over marked content, or
 // that has left some, is asked each frame if it still is.
 const standing = new Set<() => void>();
-let asking = 0;
+let asking: (() => void) | undefined;
 
 function ask(): void {
   boxes = new Map();
   for (const still of [...standing]) still();
   boxes = null;
   // One asked may have stopped and begun again.
-  cancelAnimationFrame(asking);
-  asking = standing.size ? requestAnimationFrame(ask) : 0;
+  asking?.();
+  asking = standing.size ? nextFrame(ask) : undefined;
 }
 
 function onMoved(still: () => void): () => void {
   standing.add(still);
-  asking ||= requestAnimationFrame(ask);
+  stir();
+  asking ??= nextFrame(ask);
   return () => {
     standing.delete(still);
     if (standing.size) return;
-    cancelAnimationFrame(asking);
-    asking = 0;
+    asking = void asking?.();
   };
 }
 
@@ -739,11 +763,11 @@ export function onBackdropChange(found: () => void): () => void {
 // over each piece of content places them all (see lens.ts), so the bend
 // stays under every glass however it or the content moves.
 const followed = new Map<HTMLElement, Set<Lens>>();
-let following = 0;
+let following: (() => void) | undefined;
 
 function follow(): void {
   for (const lenses of followed.values()) lenses.values().next().value?.update();
-  following = followed.size ? requestAnimationFrame(follow) : 0;
+  following = followed.size ? nextFrame(follow) : undefined;
 }
 
 // Makes the glass a lens over the marked content behind it, as a thumb is
@@ -760,7 +784,8 @@ function bend(element: HTMLElement, source: HTMLElement): Fitting {
     let lenses = followed.get(source);
     if (!lenses) followed.set(source, (lenses = new Set()));
     lenses.add(made);
-    following ||= requestAnimationFrame(follow);
+    stir();
+    following ??= nextFrame(follow);
     return {
       setActive: made.setActive,
       update: made.update,
@@ -816,23 +841,6 @@ function bend(element: HTMLElement, source: HTMLElement): Fitting {
 const VAST = 80_000;
 
 /**
- * Bends what's behind the element. Content marked `data-glisse-backdrop`
- * behind it is bent in every browser: filtered with the glass's lens placed
- * where the glass stands, or in WebKit drawn bent by the glass. Over anything else, Chromium filters the live
- * backdrop with the same lens, and other browsers keep the frost and the lit
- * rim. `selection` is the tab bar's lifted lens, whose own bend is below;
- * with `bendsBackdrop` false it only takes its rims, and bends its backdrop
- * itself.
- *
- * The glass reads its settings (--lg-glass-bend, --lg-glass-dispersion,
- * --lg-rim-shine) when it fits, and again each time it renders, so settings
- * set from React, on it or above it, take effect at once.
- *
- * Plain glass with `bendsBackdrop` false only frosts what's behind it, as
- * glass too large to bend does (see VAST), and as any glass does under
- * `data-glisse-refraction="off"` (see flat, in lens.ts).
- */
-/**
  * The glass this stands on, if it's inside one. Glass on glass has the glass under it behind it, not the page: it's
  * a faint layer on that (see styles.css), as a control in a panel is on a Mac. What opens over the page from inside
  * glass, as a menu's card, isn't on it.
@@ -845,6 +853,23 @@ export function glassUnder(element: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/**
+ * Bends what's behind the element. Content marked `data-glisse-backdrop`
+ * behind it is bent in every browser: filtered with the glass's lens placed
+ * where the glass stands, or in WebKit drawn bent by the glass. Over anything
+ * else, Chromium filters the live backdrop with the same lens, and other
+ * browsers keep the frost and the lit rim. `selection` is the tab bar's lifted lens, whose own bend is below;
+ * with `bendsBackdrop` false it only takes its rims, and bends its backdrop
+ * itself.
+ *
+ * The glass reads its settings (--lg-glass-bend, --lg-glass-dispersion,
+ * --lg-rim-shine) when it fits, and again each time it renders, so settings
+ * set from React, on it or above it, take effect at once.
+ *
+ * Plain glass with `bendsBackdrop` false only frosts what's behind it, as
+ * glass too large to bend does (see VAST), and as any glass does under
+ * `data-glisse-refraction="off"` (see flat, in lens.ts).
+ */
 export function useRefraction(ref: RefObject<HTMLElement | null>, selection = false, bendsBackdrop = true): void {
   const refit = useRef<(() => void) | null>(null);
   // Its rim is painted before it's first seen. The rest of its fitting, the
@@ -933,6 +958,7 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, selection = fa
       const now = [box.x, box.y, box.width, box.height, from.x, from.y, from.width, from.height];
       if (now.every((value, index) => value === stood[index])) return;
       stood = now;
+      stir();
       // Content it left that's no longer laid out isn't waited for: it's found again when it has a size.
       if (!source && !content.getClientRects().length) return void ((left = null), hold(null));
       if (standsWithin(box, content) !== !!source) find();
@@ -1047,14 +1073,15 @@ export function refractSelection(element: HTMLElement, bendsBackdrop: boolean): 
   };
 }
 
-interface Selection {
-  filter: string;
+interface Selection extends Worn {
   rim: string;
   /** The brighter rim, for a light page. */
   brightRim: string;
 }
 
 const selections = new Map<string, Selection>();
+const SELECTIONS = 32;
+let drawn = 0;
 
 function profile(bezel: number, thickness: number): { samples: Float32Array; maximum: number } {
   const samples = new Float32Array(128);
@@ -1070,6 +1097,13 @@ function profile(bezel: number, thickness: number): { samples: Float32Array; max
   return { samples, maximum };
 }
 
+// Where the light on a lifted lens's rim peaks for each of red, green and
+// blue, in px from its edge: on a dark page, and on a light one. By `LIT` px
+// in there's none left of either.
+const BANDS = [0.18, 0.42, 0.66];
+const WIDE = [0.4, 0.5, 0.6];
+const LIT = 4;
+
 function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
   const density = Math.min(devicePixelRatio || 1, 2);
   const bezel = clamp(Math.min(width, height) * 0.12, 4, 10);
@@ -1084,11 +1118,15 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
   const shine = context.createImageData(canvas.width, canvas.height);
   const bright = context.createImageData(canvas.width, canvas.height);
   const at: Edge = { distance: 0, x: 0, y: 0 };
+  // How brightly each of red, green and blue is lit, one of three bands each.
+  const bands = [0, 0, 0];
+  const wide = [0, 0, 0];
+  const { width: columns, height: rows } = canvas;
 
-  for (let y = 0; y < canvas.height; y++) {
-    for (let x = 0; x < canvas.width; x++) {
-      const px = ((x + 0.5) * width) / canvas.width - width / 2;
-      const py = ((y + 0.5) * height) / canvas.height - height / 2;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < columns; x++) {
+      const px = ((x + 0.5) * width) / columns - width / 2;
+      const py = ((y + 0.5) * height) / rows - height / 2;
       // How far in from the edge, and the way the edge faces there.
       edgeOf(px, py, width / 2, height / 2, radius, exponent, at);
       const distance = -at.distance;
@@ -1104,11 +1142,13 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
         shift = a + (b - a) * (sample - lower);
       }
 
-      const i = (y * canvas.width + x) * 4;
+      const i = (y * columns + x) * 4;
       field.data[i] = Math.round(127.5 + ((nx * shift) / maximum) * 127.5);
       field.data[i + 1] = Math.round(127.5 + ((ny * shift) / maximum) * 127.5);
       field.data[i + 2] = 128;
       field.data[i + 3] = 255;
+      // Further in than any light reaches.
+      if (distance > LIT) continue;
 
       const light = -(nx + ny) * Math.SQRT1_2;
       const glint = Math.max(light, 0) ** 3;
@@ -1117,8 +1157,8 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
 
       let alpha = 0;
       if (distance >= 0) {
-        const bands = [0.18, 0.42, 0.66].map((centre) => Math.exp(-(((distance - centre) / 0.22) ** 2)));
-        const peak = Math.max(...bands);
+        for (let channel = 0; channel < 3; channel++) bands[channel] = Math.exp(-(((distance - BANDS[channel]!) / 0.22) ** 2));
+        const peak = Math.max(bands[0]!, bands[1]!, bands[2]!);
         alpha = peak * (0.06 + 0.8 * glint + 0.35 * reflected) * 0.85;
         for (let channel = 0; channel < 3; channel++) {
           shine.data[i + channel] = Math.round(255 * (0.65 + 0.35 * (peak ? bands[channel]! / peak : 0)));
@@ -1127,8 +1167,8 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
         // 1.2px wide just inside its edge, lifting what's behind it 60-70% of
         // the way to white on every side, most where the light falls. Drawn
         // for the lens at rest, which a hold enlarges by about 1.3.
-        const wide = [0.4, 0.5, 0.6].map((centre) => Math.exp(-(((distance - centre) / 0.4) ** 2)));
-        const top = Math.max(...wide);
+        for (let channel = 0; channel < 3; channel++) wide[channel] = Math.exp(-(((distance - WIDE[channel]!) / 0.4) ** 2));
+        const top = Math.max(wide[0]!, wide[1]!, wide[2]!);
         for (let channel = 0; channel < 3; channel++) {
           bright.data[i + channel] = Math.round(255 * (0.85 + 0.15 * (top ? wide[channel]! / top : 0)));
         }
@@ -1152,11 +1192,11 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
 function selectionLens(shape: Shape): Selection {
   const { width, height } = shape;
   const key = [width, height, shape.radius, shape.exponent ?? 2].join("-");
-  const cached = selections.get(key);
+  const cached = recall(selections, key);
   if (cached) return cached;
 
   const { displacement, highlight, brightHighlight, scale } = selectionMaps(shape);
-  const id = `glisse-selection-${selections.size}`;
+  const id = `glisse-selection-${drawn++}`;
   const box = { x: 0, y: 0, width, height };
   const filter = svg("filter", {
     id,
@@ -1190,19 +1230,23 @@ function selectionLens(shape: Shape): Selection {
   );
   container().append(filter);
 
-  const result = { filter: `url("#${id}")`, rim: `url("${highlight}")`, brightRim: `url("${brightHighlight}")` };
-  selections.set(key, result);
+  const result = { name: id, filter, by: new Set<WeakRef<HTMLElement>>(), rim: `url("${highlight}")`, brightRim: `url("${brightHighlight}")` };
+  keep(selections, key, result, SELECTIONS, shed);
   return result;
 }
 
 function fitSelection(element: HTMLElement, filtered: boolean): void {
   const shape = shapeOf(element);
   if (!shape) return;
-  const { filter, rim, brightRim } = selectionLens(shape);
+  const selection = selectionLens(shape);
+  const { name, rim, brightRim } = selection;
   if (filtered && flat(element)) element.style.removeProperty("--lg-filter");
-  else if (filtered) element.style.setProperty("--lg-filter", filter);
-  element.style.setProperty("--lg-rim", rim);
-  element.style.setProperty("--lg-rim-bright", brightRim);
+  else if (filtered) {
+    wear(selection, element);
+    put(element, "--lg-filter", `url("#${name}")`);
+  }
+  put(element, "--lg-rim", rim);
+  put(element, "--lg-rim-bright", brightRim);
 }
 
 // Rehearsals take turns, one control's at a time, so a page of controls

@@ -1,3 +1,4 @@
+import { keep, recall, shed, wear, type Worn } from "./recent";
 import { springing, within } from "./spring";
 import { container, svg } from "./svg";
 
@@ -259,7 +260,7 @@ const slope = (x: number, { radius, scale }: Arc) => {
 // flat of the glass, `t` being how far in that is: a ray straight down
 // through a squircle's surface, bent by glass of index 1.5, lands further in
 // by the tangent of how far it turned, times the glass under it.
-const BEZEL = (() => {
+const BEZEL = /* @__PURE__ */ (() => {
   const samples = new Float32Array(256);
   let most = 0;
   for (let i = 0; i < samples.length; i++) {
@@ -375,6 +376,22 @@ function puller(shape: Shape, options: LensOptions): (x: number, y: number, pull
 // smoothed over the last pixel at the edge.
 const bends = ({ edge, amount }: Pull) => Math.min(1, amount * 20, -edge);
 
+// Glass with a bezel leaves its middle as it is: past the band that bends,
+// every point of a map is alike. For each row of one, the columns between
+// which that is, so that they're filled in at once rather than measured one
+// at a time. `band` is how far in the edge has a say, in px. Clear of the
+// corners' arcs a point is as deep as its nearer side is far.
+function middle({ width, height, radius }: Shape, band: number, columns: number, rows: number): (row: number) => [from: number, to: number] {
+  const corner = clamp(radius, 0, Math.min(width, height) / 2);
+  return (row) => {
+    const y = ((row + 0.5) / rows) * height;
+    const down = Math.min(y, height - y);
+    if (down <= band) return [columns, columns];
+    const from = Math.ceil((Math.max(band, down < corner ? corner : 0) / width) * columns);
+    return from < columns - from ? [from, columns - from] : [columns, columns];
+  };
+}
+
 /** A lens's map, sized in device pixels. */
 export interface LensMap {
   columns: number;
@@ -421,8 +438,16 @@ export function lensMap(shape: Shape, options: LensOptions, light: Light, densit
   const glowStart = (1 - light.spread) * Math.SQRT2;
   const glowRange = light.spread * Math.SQRT2;
 
+  const clear = options.bezel ? middle(shape, Math.max(1, depthOf(shape, options), light.edgeWidth) + 2 / density, columns, rows) : null;
+  const pixels = [pullAcross, pullDown, caught, shapeMask].map((data) => new Uint32Array(data.buffer));
+  // No pull either way, no light, and wholly inside the shape.
+  const still = [[128, 255], [128, 255], [128, 0], [0, 255]].map(([value, alpha]) => new Uint32Array(new Uint8Array([value!, value!, value!, alpha!]).buffer)[0]!);
+
   for (let row = 0; row < rows; row++) {
+    const [from, to] = clear?.(row) ?? [columns, columns];
+    if (to > from) pixels.forEach((data, k) => data.fill(still[k]!, row * columns + from, row * columns + to));
     for (let column = 0; column < columns; column++) {
+      if (column === from) column = to;
       const i = (row * columns + column) * 4;
       const x = ((column + 0.5) / columns) * width - halfWidth;
       const y = ((row + 0.5) / rows) * height - halfHeight;
@@ -467,8 +492,15 @@ export function lensField(shape: Shape, options: LensOptions, density: number): 
   const data = new Float32Array(columns * rows * 4);
   const pullAt = puller(shape, options);
   const pull: Pull = { edge: 0, x: 0, y: 0, amount: 0 };
+  const clear = options.bezel ? middle(shape, Math.max(1, depthOf(shape, options)) + 2 / density, columns, rows) : null;
   for (let row = 0; row < rows; row++) {
+    const [from, to] = clear?.(row) ?? [columns, columns];
     for (let column = 0; column < columns; column++) {
+      if (column >= from && column < to) {
+        // Bent by nothing, and wholly inside the shape.
+        data[(row * columns + column) * 4 + 3] = 1;
+        continue;
+      }
       pullAt(((column + 0.5) / columns) * width - width / 2, ((row + 0.5) / rows) * height - height / 2, pull);
       if (pull.edge >= 0) continue;
       const i = (row * columns + column) * 4;
@@ -486,14 +518,16 @@ interface Encoded {
   across: string;
   down: string;
   light: string;
+  /** Empty unless it was asked for: only a lens that blurs, or has a stand-in, reads it. */
   shape: string;
 }
 
 const encoded = new Map<string, Encoded>();
+const ENCODED = 64;
 
-function encode(key: string, draw: () => LensMap): Encoded | null {
-  const cached = encoded.get(key);
-  if (cached) return cached;
+function encode(key: string, shaped: boolean, draw: () => LensMap): Encoded | null {
+  const cached = recall(encoded, key);
+  if (cached && (cached.shape || !shaped)) return cached;
   const map = draw();
   const canvas = document.createElement("canvas");
   canvas.width = map.columns;
@@ -510,9 +544,9 @@ function encode(key: string, draw: () => LensMap): Encoded | null {
     across: png(map.across),
     down: png(map.down),
     light: png(map.light),
-    shape: png(map.shape),
+    shape: shaped ? png(map.shape) : "",
   };
-  encoded.set(key, result);
+  keep(encoded, key, result, ENCODED);
   return result;
 }
 
@@ -863,7 +897,7 @@ export function tuning(
 
 // Draws the map for the glass's size, shape and light, or takes it from the
 // cache, along with the reach, dispersion and shine read off the glass.
-function fit(glass: HTMLElement, options: LensOptions, sized: HTMLElement = glass): Fit | null {
+function fit(glass: HTMLElement, options: LensOptions, sized: HTMLElement = glass, standIn = false): Fit | null {
   const style = getComputedStyle(glass);
   const shape = sized === glass ? shapeOf(glass, style) : shapeOf(sized);
   if (!shape) return null;
@@ -879,7 +913,7 @@ function fit(glass: HTMLElement, options: LensOptions, sized: HTMLElement = glas
   const theme = page < 0 && !options.paintsLight ? LIGHT : DARK;
   const light = options.edgeWidth === undefined ? theme : { ...theme, edgeWidth: options.edgeWidth };
   const key = [width, height, radius, shape.exponent ?? 2, density, JSON.stringify(light), JSON.stringify(options)].join("|");
-  const maps = encode(key, () => lensMap(shape, options, light, density));
+  const maps = encode(key, standIn || !!options.blur, () => lensMap(shape, options, light, density));
   const blur = bends ? (options.blur ?? 0) : 0;
   // The page's shine is negative on a light page.
   const ink: Ink | undefined = options.ink ? (page < 0 ? "light" : "dark") : undefined;
@@ -1245,7 +1279,7 @@ export function createLens(glass: HTMLElement, content: HTMLElement, options: Le
   let active = false;
 
   const prepare = () => {
-    member.fit = fit(glass, options) ?? undefined;
+    member.fit = fit(glass, options, glass, !!replaces) ?? undefined;
   };
 
   const lens: Lens = {
@@ -1337,7 +1371,9 @@ export function createBackdropLens(glass: HTMLElement, options: LensOptions): Ba
   };
 }
 
-const backdrops = new Map<string, string>();
+const backdrops = new Map<string, Worn>();
+const BACKDROPS = 64;
+let bent = 0;
 
 /**
  * Fits glass that bends its own backdrop, as only Chromium can: a lens's
@@ -1349,14 +1385,17 @@ export function fitBackdropLens(glass: HTMLElement, options: LensOptions, sized:
   if (!fitted) return;
   const { maps, key, shine, reach, dispersion, width, height } = fitted;
   const id = `${key}|${reach}|${dispersion}`;
-  let name = backdrops.get(id);
-  if (!name) {
+  let worn = recall(backdrops, id);
+  if (!worn) {
     const built = graph([{ maps, shine }], false, false);
     place(built, [{ x: 0, y: 0, width, height, reach, dispersion, blur: 0 }], width, height, false);
-    name = `glisse-backdrop-${backdrops.size}`;
-    built.filter.id = name;
+    worn = { name: `glisse-backdrop-${bent++}`, filter: built.filter, by: new Set() };
+    built.filter.id = worn.name;
     container().append(built.filter);
-    backdrops.set(id, name);
+    keep(backdrops, id, worn, BACKDROPS, shed);
   }
-  glass.style.setProperty("--lg-filter", `url("#${name}") var(--lg-finish, saturate(1.5))`);
+  wear(worn, glass);
+  const filter = `url("#${worn.name}") var(--lg-finish, saturate(1.5))`;
+  // Fitted after every render: set again as it is, all the glass holds would be restyled.
+  if (glass.style.getPropertyValue("--lg-filter") !== filter) glass.style.setProperty("--lg-filter", filter);
 }

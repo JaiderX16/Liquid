@@ -55,14 +55,15 @@ const files = [
 export default function Example() {
   const [place, setPlace] = useState<string | null>("desktop");
   const [view, setView] = useState("list");
+  const [expanded, setExpanded] = useState(false);
   return (
-    <SidebarProvider defaultOpen={false} shortcut={false} breakpoint={0}>
+    <SidebarProvider open={expanded} onOpenChange={setExpanded} shortcut={false} breakpoint={0}>
       <Sidebar aria-label="Places" collapsible="icon" value={place} onValueChange={setPlace}>
         <SidebarHeader>
           <SidebarTrigger />
         </SidebarHeader>
-        {/* The header is 54px deep. */}
-        <ScrollArea bar={54}>
+        {/* The header is 76px deep, and 56px once it's down to its icons. */}
+        <ScrollArea bar={expanded ? 76 : 56}>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Favourites</SidebarGroupLabel>
@@ -105,7 +106,7 @@ export default function Example() {
               ],
             ]}
           />
-          <ScrollArea bar={60}>
+          <ScrollArea bar={68}>
             <div className="demo-scroll">
               <table className="demo-files">
                 <thead>

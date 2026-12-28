@@ -26,7 +26,7 @@ In JSX, custom properties go in `style` with a cast:
 | `--lg-glass-depth` | Over a picture, the bevel's width as a share of half the glass's shorter side. At 1 the glass is a dome: a lens. `Glass` only; the controls' lenses are tuned. |
 | `--lg-glass-dispersion` | How far the rim splits colours. 0 turns it off. |
 | `--lg-glass-zoom` | Over a picture, how much the glass magnifies it about its centre. 1 by default. `Glass` only. |
-| `--lg-rim-shine` | How bright the light on the rim is, from 0 to 1. |
+| `--lg-rim-shine` | How bright the light on the rim is, from 0, the default, to 1. |
 | `--lg-corner-shape` | The shape of every corner: `round`, the default, or `squircle`. |
 
 ## Stretch and squash
@@ -89,7 +89,7 @@ In Chromium, bending is most of what glass costs. Turn it off for a page with a 
 | Property | What it sets |
 | --- | --- |
 | `--lg-sidebar-width` | Its width when open. 240px by default. |
-| `--lg-sidebar-width-icon` | Its width when collapsed to icons. 50px by default. |
+| `--lg-sidebar-width-icon` | Its width when collapsed to icons. 56px by default. |
 | `--lg-sidebar-glass` | Its glass's colour. |
 | `--lg-sidebar-selection` | The selected row's background, such as the accent colour in Settings. |
 
@@ -106,6 +106,14 @@ Glass follows the system's appearance (`prefers-color-scheme`). To set it yourse
 ## Accessibility preferences
 
 Glass turns opaque under `prefers-reduced-transparency` and `prefers-contrast: more`, and its springs settle at once under `prefers-reduced-motion`. Nothing to configure.
+
+What the keyboard is on brightens, and has a ring as well under `prefers-contrast: more` and forced colours. For a ring always, set `--lg-focus-outline` on `:root`:
+
+```css
+:root {
+  --lg-focus-outline: 2px solid var(--lg-fill);
+}
+```
 
 ## Right to left
 
