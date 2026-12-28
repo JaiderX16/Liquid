@@ -344,10 +344,45 @@ export function ScenePicker({
     setDragHeight(null);
   };
 
-  const handleSelect = (item: ScenePickerItem) => {
-    onSelect?.(item);
-    changeState("idle");
-  };
+  // Read as a scene is chosen, so that the list below needn't be drawn again for a new one.
+  const select = useRef<(item: ScenePickerItem) => void>(() => {});
+  useEffect(() => {
+    select.current = (item) => {
+      onSelect?.(item);
+      changeState("idle");
+    };
+  });
+
+  // The panel renders at every step of a drag: its scenes are the same throughout.
+  const list = useMemo(() => {
+    if (filteredItems.length === 0) return <p className="lg-scene-picker-empty" role="status">{emptyMessage}</p>;
+    const places = new Map(items.map((item, index) => [item, index + 1]));
+    return filteredItems.map((item) => {
+      const number = String(places.get(item)).padStart(2, "0");
+      const accessibleName = `${number} ${item.name}${item.type ? ` ${item.type}` : ""}`;
+      return (
+        <button
+          type="button"
+          className="lg-scene-picker-item"
+          aria-label={accessibleName}
+          aria-pressed={item.id === value}
+          data-selected={item.id === value ? "" : undefined}
+          key={item.id}
+          onClick={() => select.current(item)}
+        >
+          <span className="lg-scene-picker-item-index">{number}</span>
+          <span className="lg-scene-picker-item-copy">
+            <span className="lg-scene-picker-item-name">{item.name}</span>
+            {item.type && <span className="lg-scene-picker-item-type">{item.type}</span>}
+            {item.description && (
+              <span className="lg-scene-picker-item-description">{item.description}</span>
+            )}
+          </span>
+          <span className="lg-scene-picker-item-active" aria-hidden="true" />
+        </button>
+      );
+    });
+  }, [items, filteredItems, value, emptyMessage]);
 
   return (
     <Glass
@@ -390,35 +425,7 @@ export function ScenePicker({
       >
         <div className="lg-scene-picker-heading">{sectionLabel}</div>
         <div className="lg-scene-picker-list">
-          {filteredItems.length === 0 ? (
-            <p className="lg-scene-picker-empty" role="status">{emptyMessage}</p>
-          ) : (
-            filteredItems.map((item) => {
-              const number = String(items.indexOf(item) + 1).padStart(2, "0");
-              const accessibleName = `${number} ${item.name}${item.type ? ` ${item.type}` : ""}`;
-              return (
-                <button
-                  type="button"
-                  className="lg-scene-picker-item"
-                  aria-label={accessibleName}
-                  aria-pressed={item.id === value}
-                  data-selected={item.id === value ? "" : undefined}
-                  key={item.id}
-                  onClick={() => handleSelect(item)}
-                >
-                  <span className="lg-scene-picker-item-index">{number}</span>
-                  <span className="lg-scene-picker-item-copy">
-                    <span className="lg-scene-picker-item-name">{item.name}</span>
-                    {item.type && <span className="lg-scene-picker-item-type">{item.type}</span>}
-                    {item.description && (
-                      <span className="lg-scene-picker-item-description">{item.description}</span>
-                    )}
-                  </span>
-                  <span className="lg-scene-picker-item-active" aria-hidden="true" />
-                </button>
-              );
-            })
-          )}
+          {list}
         </div>
         {footer && <div className="lg-scene-picker-footer">{footer}</div>}
       </div>

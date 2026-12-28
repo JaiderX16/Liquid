@@ -24,7 +24,7 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
  * and `style` size the area; everything else, and the ref, is the view's
  * that scrolls.
  */
-export const ScrollArea: ForwardRefExoticComponent<ScrollAreaProps & RefAttributes<HTMLDivElement>> = forwardRef<HTMLDivElement, ScrollAreaProps>(
+export const ScrollArea: ForwardRefExoticComponent<ScrollAreaProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<HTMLDivElement, ScrollAreaProps>(
   function ScrollArea({ bar, foot, className, style, children, ...props }, ref) {
     const view = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => view.current!, []);

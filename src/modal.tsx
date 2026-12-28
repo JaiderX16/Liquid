@@ -158,7 +158,7 @@ const part = (node: ReactNode, type: unknown): node is ReactElement<{ children?:
  * what it holds scrolls when it's taller than the window.
  */
 export const Modal: ForwardRefExoticComponent<ModalProps & RefAttributes<HTMLDialogElement>> & ModalParts = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDialogElement, ModalProps>(function Modal(
+  /* @__PURE__ */ forwardRef<HTMLDialogElement, ModalProps>(function Modal(
   {
     open: controlled,
     defaultOpen = false,

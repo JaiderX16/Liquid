@@ -12,7 +12,8 @@ import { Preview, type Scene } from "../ui/preview";
 import { LENS_CONTROLS, useSiteSettings } from "../settings";
 
 const modules = import.meta.glob<{ default: ComponentType }>("../examples/*.tsx", { eager: true });
-const sources = import.meta.glob<string>("../examples/*.tsx", { eager: true, query: "?raw", import: "default" });
+// Each example's source is fetched only as someone goes to read it.
+const sources = import.meta.glob<string>("../examples/*.tsx", { query: "?raw", import: "default" });
 
 function Example({ name, scene, without, height, bleed }: { name: string; scene?: Scene; without?: WallpaperName[]; height?: number; bleed?: boolean }) {
   const Demo = modules[`../examples/${name}.tsx`]!.default;

@@ -18,6 +18,7 @@ import {
   type Shape,
 } from "./lens";
 import { createDrawnLens, drawsLens } from "./drawn";
+import { keep, recall, shed, wear, type Worn } from "./recent";
 import { createOpticLens, drawsWhole } from "./optics";
 import { container, svg } from "./svg";
 
@@ -186,13 +187,14 @@ export function alongRimMap(
 }
 
 const rims = new Map<string, string>();
+const RIMS = 256;
 let palette: CanvasRenderingContext2D | null | undefined;
 
 // The rim's picture for a shape, as a data URL: drawn once, and kept for the
 // next glass of that shape.
 function rimPicture(shape: Shape, shine: number, edge: Colour | null, density: number): string | undefined {
   const key = [shape.width, shape.height, shape.radius, shape.exponent ?? 2, shine, edge ?? "along", density].join("|");
-  let url = rims.get(key);
+  let url = recall(rims, key);
   if (!url) {
     const { columns, rows, data } = edge ? rimMap(shape, shine, density, edge) : alongRimMap(shape, shine, density);
     const canvas = document.createElement("canvas");
@@ -204,7 +206,7 @@ function rimPicture(shape: Shape, shine: number, edge: Colour | null, density: n
     image.data.set(data);
     context.putImageData(image, 0, 0);
     url = canvas.toDataURL();
-    rims.set(key, url);
+    keep(rims, key, url, RIMS);
   }
   return url;
 }
@@ -1047,14 +1049,15 @@ export function refractSelection(element: HTMLElement, bendsBackdrop: boolean): 
   };
 }
 
-interface Selection {
-  filter: string;
+interface Selection extends Worn {
   rim: string;
   /** The brighter rim, for a light page. */
   brightRim: string;
 }
 
 const selections = new Map<string, Selection>();
+const SELECTIONS = 32;
+let drawn = 0;
 
 function profile(bezel: number, thickness: number): { samples: Float32Array; maximum: number } {
   const samples = new Float32Array(128);
@@ -1070,6 +1073,13 @@ function profile(bezel: number, thickness: number): { samples: Float32Array; max
   return { samples, maximum };
 }
 
+// Where the light on a lifted lens's rim peaks for each of red, green and
+// blue, in px from its edge: on a dark page, and on a light one. By `LIT` px
+// in there's none left of either.
+const BANDS = [0.18, 0.42, 0.66];
+const WIDE = [0.4, 0.5, 0.6];
+const LIT = 4;
+
 function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
   const density = Math.min(devicePixelRatio || 1, 2);
   const bezel = clamp(Math.min(width, height) * 0.12, 4, 10);
@@ -1084,11 +1094,15 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
   const shine = context.createImageData(canvas.width, canvas.height);
   const bright = context.createImageData(canvas.width, canvas.height);
   const at: Edge = { distance: 0, x: 0, y: 0 };
+  // How brightly each of red, green and blue is lit, one of three bands each.
+  const bands = [0, 0, 0];
+  const wide = [0, 0, 0];
+  const { width: columns, height: rows } = canvas;
 
-  for (let y = 0; y < canvas.height; y++) {
-    for (let x = 0; x < canvas.width; x++) {
-      const px = ((x + 0.5) * width) / canvas.width - width / 2;
-      const py = ((y + 0.5) * height) / canvas.height - height / 2;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < columns; x++) {
+      const px = ((x + 0.5) * width) / columns - width / 2;
+      const py = ((y + 0.5) * height) / rows - height / 2;
       // How far in from the edge, and the way the edge faces there.
       edgeOf(px, py, width / 2, height / 2, radius, exponent, at);
       const distance = -at.distance;
@@ -1104,11 +1118,13 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
         shift = a + (b - a) * (sample - lower);
       }
 
-      const i = (y * canvas.width + x) * 4;
+      const i = (y * columns + x) * 4;
       field.data[i] = Math.round(127.5 + ((nx * shift) / maximum) * 127.5);
       field.data[i + 1] = Math.round(127.5 + ((ny * shift) / maximum) * 127.5);
       field.data[i + 2] = 128;
       field.data[i + 3] = 255;
+      // Further in than any light reaches.
+      if (distance > LIT) continue;
 
       const light = -(nx + ny) * Math.SQRT1_2;
       const glint = Math.max(light, 0) ** 3;
@@ -1117,8 +1133,8 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
 
       let alpha = 0;
       if (distance >= 0) {
-        const bands = [0.18, 0.42, 0.66].map((centre) => Math.exp(-(((distance - centre) / 0.22) ** 2)));
-        const peak = Math.max(...bands);
+        for (let channel = 0; channel < 3; channel++) bands[channel] = Math.exp(-(((distance - BANDS[channel]!) / 0.22) ** 2));
+        const peak = Math.max(bands[0]!, bands[1]!, bands[2]!);
         alpha = peak * (0.06 + 0.8 * glint + 0.35 * reflected) * 0.85;
         for (let channel = 0; channel < 3; channel++) {
           shine.data[i + channel] = Math.round(255 * (0.65 + 0.35 * (peak ? bands[channel]! / peak : 0)));
@@ -1127,8 +1143,8 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
         // 1.2px wide just inside its edge, lifting what's behind it 60-70% of
         // the way to white on every side, most where the light falls. Drawn
         // for the lens at rest, which a hold enlarges by about 1.3.
-        const wide = [0.4, 0.5, 0.6].map((centre) => Math.exp(-(((distance - centre) / 0.4) ** 2)));
-        const top = Math.max(...wide);
+        for (let channel = 0; channel < 3; channel++) wide[channel] = Math.exp(-(((distance - WIDE[channel]!) / 0.4) ** 2));
+        const top = Math.max(wide[0]!, wide[1]!, wide[2]!);
         for (let channel = 0; channel < 3; channel++) {
           bright.data[i + channel] = Math.round(255 * (0.85 + 0.15 * (top ? wide[channel]! / top : 0)));
         }
@@ -1152,11 +1168,11 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
 function selectionLens(shape: Shape): Selection {
   const { width, height } = shape;
   const key = [width, height, shape.radius, shape.exponent ?? 2].join("-");
-  const cached = selections.get(key);
+  const cached = recall(selections, key);
   if (cached) return cached;
 
   const { displacement, highlight, brightHighlight, scale } = selectionMaps(shape);
-  const id = `glisse-selection-${selections.size}`;
+  const id = `glisse-selection-${drawn++}`;
   const box = { x: 0, y: 0, width, height };
   const filter = svg("filter", {
     id,
@@ -1190,17 +1206,21 @@ function selectionLens(shape: Shape): Selection {
   );
   container().append(filter);
 
-  const result = { filter: `url("#${id}")`, rim: `url("${highlight}")`, brightRim: `url("${brightHighlight}")` };
-  selections.set(key, result);
+  const result = { name: id, filter, by: new Set<WeakRef<HTMLElement>>(), rim: `url("${highlight}")`, brightRim: `url("${brightHighlight}")` };
+  keep(selections, key, result, SELECTIONS, shed);
   return result;
 }
 
 function fitSelection(element: HTMLElement, filtered: boolean): void {
   const shape = shapeOf(element);
   if (!shape) return;
-  const { filter, rim, brightRim } = selectionLens(shape);
+  const selection = selectionLens(shape);
+  const { name, rim, brightRim } = selection;
   if (filtered && flat(element)) element.style.removeProperty("--lg-filter");
-  else if (filtered) element.style.setProperty("--lg-filter", filter);
+  else if (filtered) {
+    wear(selection, element);
+    element.style.setProperty("--lg-filter", `url("#${name}")`);
+  }
   element.style.setProperty("--lg-rim", rim);
   element.style.setProperty("--lg-rim-bright", brightRim);
 }

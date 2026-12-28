@@ -1,5 +1,5 @@
 import { SegmentedControl } from "glisse";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { loadWallpaper, loadWallpapers, Wallpaper, WALLPAPERS, type WallpaperName } from "../backdrops/wallpaper";
 import { Code } from "./code";
@@ -41,7 +41,8 @@ export function Preview({
   bleed = false,
   children,
 }: {
-  code: string;
+  /** Fetches the example's source. */
+  code: () => Promise<string>;
   scene?: Scene;
   /** The pictures it isn't offered over: the ones its text can't be read against. */
   without?: WallpaperName[];
@@ -54,9 +55,20 @@ export function Preview({
   const [scene, setScene] = useState<Scene>(scenes.includes(initial) ? initial : "plain");
   const shown = useShown(scene);
   const [tab, setTab] = useState<"preview" | "code">("preview");
+  const [source, setSource] = useState<string | null>(null);
+  const asked = useRef(false);
+  // On its way as the pointer or the focus reaches the tabs, so it's there by the time it's shown.
+  const fetchSource = () => {
+    if (asked.current) return;
+    asked.current = true;
+    code().then(setSource, () => {
+      // Offline, say: asked for again the next time.
+      asked.current = false;
+    });
+  };
   return (
     <figure className="preview">
-      <div className="preview-bar">
+      <div className="preview-bar" onPointerEnter={fetchSource} onFocus={fetchSource}>
         <SegmentedControl
           aria-label="Show"
           className="preview-tabs"
@@ -65,7 +77,10 @@ export function Preview({
             { value: "code", label: "Code" },
           ]}
           value={tab}
-          onValueChange={(next) => setTab(next as "preview" | "code")}
+          onValueChange={(next) => {
+            if (next === "code") fetchSource();
+            setTab(next as "preview" | "code");
+          }}
         />
         {tab === "preview" && !bleed && scenes.length > 1 && (
           <div className="swatches" role="group" aria-label="Backdrop" onPointerEnter={loadWallpapers} onFocus={loadWallpapers}>
@@ -93,7 +108,7 @@ export function Preview({
           <div className="preview-content">{children}</div>
         </div>
       ) : (
-        <Code>{code}</Code>
+        <Code>{source ?? ""}</Code>
       )}
     </figure>
   );

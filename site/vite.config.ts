@@ -27,6 +27,8 @@ export default defineConfig({
   // As the library's own build does (see tsdown.config.ts): :dir() rewritten as a list of
   // languages isn't matched by a page set right-to-left by its dir attribute alone.
   css: { lightningcss: { exclude: Features.DirSelector } },
+  // React changes less often than the site does: apart, it stays in a visitor's cache from one release to the next.
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: "react", test: /node_modules\/(react|react-dom|scheduler)\// }] } } } },
   server: { port: 5199, host: true, fs: { allow: [".."] } },
   preview: { port: 5199 },
 });
