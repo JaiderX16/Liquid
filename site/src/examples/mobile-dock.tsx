@@ -1,4 +1,4 @@
-import { MobileDock, type MobileDockItem } from "glisse";
+import { Button, MobileDock, SearchField, type MobileDockItem } from "glisse";
 import { useState } from "react";
 
 const HomeIcon = () => (
@@ -24,16 +24,7 @@ const SearchIcon = () => (
 );
 
 const CollapseIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="18"
-    height="18"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="m6 9 6 6 6-6" />
   </svg>
 );
@@ -49,48 +40,11 @@ export default function Example() {
       height: 300,
       content: (
         <div style={{ display: "grid", gap: 10 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <input
-              type="search"
-              placeholder="Ciudad, calle o lugar…"
-              style={{
-                flex: 1,
-                minWidth: 0,
-                width: "100%",
-                height: 44,
-                padding: "0 14px",
-                borderRadius: 999,
-                border: "none",
-                background: "var(--lg-within)",
-                color: "var(--lg-foreground)",
-                outline: "none",
-                fontSize: 14,
-              }}
-            />
-            <button
-              type="button"
-              aria-label="Cerrar búsqueda"
-              onClick={() => setExpanded(false)}
-              style={{
-                display: "grid",
-                flex: "none",
-                placeItems: "center",
-                width: 44,
-                height: 44,
-                padding: 0,
-                border: "none",
-                borderRadius: "50%",
-                background: "var(--lg-within)",
-                color: "var(--lg-foreground)",
-                cursor: "pointer",
-              }}
-            >
-              <CollapseIcon />
-            </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <SearchField aria-label="Search places" placeholder="City, street or place…" style={{ maxWidth: "none" }} />
+            <Button icon={<CollapseIcon />} aria-label="Close search" onClick={() => setExpanded(false)} />
           </div>
-          <p style={{ margin: 0, fontSize: 13, opacity: 0.72 }}>
-            Explora lugares, eventos y búsquedas recientes.
-          </p>
+          <p style={{ margin: 0, padding: "0 16px", fontSize: 13, opacity: 0.72 }}>Explore places, events and recent searches.</p>
         </div>
       ),
     },

@@ -29,18 +29,18 @@ test("gathers buttons into groups of glass, and leaves anything else as it is", 
   expect(getComputedStyle(groups[0]!).borderRadius).toBe("22px");
   expect(groups[0]!.querySelectorAll("button")).toHaveLength(2);
   const iconButton = groups[0]!.querySelector("button")!;
-  expect(getComputedStyle(iconButton).width).toBe("44px");
+  expect(getComputedStyle(iconButton).minWidth).toBe("44px");
   expect(getComputedStyle(iconButton).height).toBe("44px");
-  expect(getComputedStyle(iconButton).marginInlineStart).toBe("-4px");
   expect(getComputedStyle(iconButton).borderStartStartRadius).toBe("22px");
   expect(getComputedStyle(iconButton).borderStartEndRadius).toBe("0");
   const finalIconButton = groups[0]!.querySelectorAll("button")[1]!;
-  expect(getComputedStyle(finalIconButton).marginInlineStart).toBe("-4px");
-  expect(getComputedStyle(finalIconButton).marginInlineEnd).toBe("-4px");
   expect(getComputedStyle(finalIconButton).borderStartStartRadius).toBe("0");
   expect(getComputedStyle(finalIconButton).borderStartEndRadius).toBe("22px");
   expect(getComputedStyle(groups[1]!.querySelector("button")!).height).toBe("44px");
-  expect(getComputedStyle(groups[1]!.querySelector("button")!).borderRadius).toBe("22px");
+  // Alone on its glass, a button is round at both ends; with a label it has room beside it.
+  const done = getComputedStyle(groups[1]!.querySelector("button")!);
+  expect([done.borderStartStartRadius, done.borderEndStartRadius, done.borderStartEndRadius, done.borderEndEndRadius]).toEqual(["22px", "22px", "22px", "22px"]);
+  expect(done.paddingInline).toBe("14px");
   expect(getComputedStyle(bar).minHeight).toBe("44px");
   expect(bar.querySelector(".lg-toolbar-spacer")).toBeTruthy();
   expect(screen.getByText("Library").parentElement!.className).toBe("lg-toolbar-slot");

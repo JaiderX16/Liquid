@@ -6,7 +6,6 @@
   --lg-glass-active: rgb(236 236 240 / 0.85);
   --lg-glass-clear: rgb(255 255 255 / 0.14);
   --lg-glass-clear-active: rgb(255 255 255 / 0.28);
-  --lg-edge: rgb(0 0 0 / 0.08);
   --lg-drop: rgb(0 0 0 / 0.06);
   --lg-selection: rgb(0 0 0 / 0.1);
   --lg-tab-selection: var(--lg-selection);
@@ -19,7 +18,6 @@
   --lg-segment-label: rgb(0 0 0);
   --lg-segment-lens: rgb(0 0 0 / 0.03);
   --lg-surface: rgb(250 250 252 / 0.86);
-  --lg-surface-edge: rgb(0 0 0 / 0.08);
   --lg-shadow: rgb(25 25 35 / 0.12);
   --lg-highlight: rgb(60 60 67 / 0.09);
   --lg-hover: rgb(0 0 0 / 0.05);
@@ -28,8 +26,7 @@
   --lg-track: rgb(59 59 66 / 0.3);
   --lg-rail: rgb(0 0 0 / 0.1);
   --lg-within: rgb(0 0 0 / 0.06);
-  --lg-scene-picker-field: rgb(0 0 0 / 0.06);
-  --lg-scene-picker-index: rgb(0 0 0 / 0.06);
+  --lg-scene-picker-fill: rgb(0 0 0 / 0.06);
   --lg-within-active: rgb(0 0 0 / 0.11);
   --lg-dialog-action: rgb(0 0 0 / 0.1);
   --lg-dialog-action-active: rgb(0 0 0 / 0.17);
@@ -37,7 +34,6 @@
   --lg-fill: #0088ff;
   --lg-ring: rgb(0 0 0 / 0.4);
   --lg-lens-shine: -1.5;
-  --lg-rim-shine: 0.3;
   --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
@@ -49,10 +45,6 @@
   --lg-field-glass-active: rgb(236 236 240 / 0.8);
   --lg-field-saturate: 1.95;
   --lg-field-gain: 1;
-  --lg-field-shine: 0.5;
-  --lg-field-outline: rgb(0 0 0 / 0.06);
-  --lg-field-shade: rgb(0 0 0 / 0.07);
-  --lg-field-inner: rgb(0 0 0 / 0.018);
   --lg-placeholder: rgb(0 0 0 / 0.5);
   --lg-input-clear: rgb(0 0 0 / 0.5);
   --lg-vibrant: rgb(128 128 128);
@@ -72,10 +64,6 @@
   --lg-field-glass-active: rgb(150 150 150 / 0.4);
   --lg-field-saturate: 1.7;
   --lg-field-gain: 1.1;
-  --lg-field-shine: 0.27;
-  --lg-field-outline: rgb(0 0 0 / 0.2);
-  --lg-field-shade: rgb(0 0 0 / 0.2);
-  --lg-field-inner: transparent;
   --lg-placeholder: rgb(255 255 255 / 0.66);
   --lg-input-clear: rgb(255 255 255 / 0.55);
   --lg-vibrant: rgb(124 124 124);
@@ -87,7 +75,6 @@
   --lg-glass-active: rgb(70 70 70 / 0.62);
   --lg-glass-clear: rgb(255 255 255 / 0.12);
   --lg-glass-clear-active: rgb(255 255 255 / 0.24);
-  --lg-edge: rgb(255 255 255 / 0.08);
   --lg-drop: transparent;
   --lg-selection: rgb(255 255 255 / 0.145);
   --lg-tab-selection: transparent;
@@ -100,7 +87,6 @@
   --lg-segment-label: rgb(255 255 255);
   --lg-segment-lens: transparent;
   --lg-surface: rgb(28 28 31 / 0.86);
-  --lg-surface-edge: rgb(255 255 255 / 0.13);
   --lg-shadow: rgb(0 0 0 / 0.38);
   --lg-highlight: rgb(235 235 245 / 0.13);
   --lg-hover: rgb(255 255 255 / 0.1);
@@ -109,8 +95,7 @@
   --lg-track: rgb(235 235 245 / 0.3);
   --lg-rail: rgb(255 255 255 / 0.1);
   --lg-within: rgb(255 255 255 / 0.09);
-  --lg-scene-picker-field: rgb(0 0 0 / 0.24);
-  --lg-scene-picker-index: rgb(0 0 0 / 0.24);
+  --lg-scene-picker-fill: rgb(0 0 0 / 0.24);
   --lg-within-active: rgb(255 255 255 / 0.17);
   --lg-dialog-action: rgb(255 255 255 / 0.15);
   --lg-dialog-action-active: rgb(255 255 255 / 0.24);
@@ -118,7 +103,6 @@
   --lg-fill: #0091ff;
   --lg-ring: rgb(255 255 255 / 0.5);
   --lg-lens-shine: 1;
-  --lg-rim-shine: 0.13;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -128,10 +112,6 @@
     --lg-field-glass-active: rgb(150 150 150 / 0.4);
     --lg-field-saturate: 1.7;
     --lg-field-gain: 1.1;
-    --lg-field-shine: 0.27;
-    --lg-field-outline: rgb(0 0 0 / 0.2);
-    --lg-field-shade: rgb(0 0 0 / 0.2);
-    --lg-field-inner: transparent;
     --lg-placeholder: rgb(255 255 255 / 0.66);
     --lg-input-clear: rgb(255 255 255 / 0.55);
     --lg-vibrant: rgb(124 124 124);
@@ -143,7 +123,6 @@
     --lg-glass-active: rgb(70 70 70 / 0.62);
     --lg-glass-clear: rgb(255 255 255 / 0.12);
     --lg-glass-clear-active: rgb(255 255 255 / 0.24);
-    --lg-edge: rgb(255 255 255 / 0.08);
     --lg-drop: transparent;
     --lg-selection: rgb(255 255 255 / 0.145);
     --lg-tab-selection: transparent;
@@ -156,7 +135,6 @@
     --lg-segment-label: rgb(255 255 255);
     --lg-segment-lens: transparent;
     --lg-surface: rgb(28 28 31 / 0.86);
-    --lg-surface-edge: rgb(255 255 255 / 0.13);
     --lg-shadow: rgb(0 0 0 / 0.38);
     --lg-highlight: rgb(235 235 245 / 0.13);
     --lg-hover: rgb(255 255 255 / 0.1);
@@ -165,20 +143,19 @@
     --lg-track: rgb(235 235 245 / 0.3);
     --lg-rail: rgb(255 255 255 / 0.1);
     --lg-within: rgb(255 255 255 / 0.09);
-    --lg-scene-picker-field: rgb(0 0 0 / 0.24);
-    --lg-scene-picker-index: rgb(0 0 0 / 0.24);
+    --lg-scene-picker-fill: rgb(0 0 0 / 0.24);
     --lg-within-active: rgb(255 255 255 / 0.17);
     --lg-dialog-action: rgb(255 255 255 / 0.15);
     --lg-dialog-action-active: rgb(255 255 255 / 0.24);
     --lg-on: #30d158;
     --lg-fill: #0091ff;
     --lg-ring: rgb(255 255 255 / 0.5);
-  --lg-lens-shine: 1;
-    --lg-rim-shine: 0.13;
+    --lg-lens-shine: 1;
   }
 }
 
-/* Remove decorative hairlines while keeping focus and semantic states visible. */
+/* No decorative hairlines, in either theme: glass has no edge line and no lit
+   rim unless a page sets these. */
 :where(:root, [data-theme="light"], [data-theme="dark"]) {
   --lg-edge: transparent;
   --lg-rim-shine: 0;
@@ -336,8 +313,9 @@
 
 /* Button */
 
-/* A control's size: `size` on it, or on a Modal for everything inside. With
-   none, each keeps its own. */
+/* A control's size: `size` on it, or on a Modal for everything inside. `lg`
+   is a touch target's height, 44px. With none, each keeps its own: 44px, and
+   a stepper's 32px. */
 :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size="sm"] {
   --lg-control-size: 28px;
   --lg-control-pad: 12px;
@@ -351,22 +329,9 @@
 }
 
 :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size="lg"] {
-  --lg-control-size: 40px;
+  --lg-control-size: 44px;
   --lg-control-pad: 16px;
   --lg-control-font: 14px;
-}
-
-/* Inputs, buttons and pop-up controls at `lg` are touch targets' height, 44px. */
-.lg-input[data-size="lg"] {
-  --lg-control-size: 44px;
-}
-
-.lg-button[data-size="lg"] {
-  --lg-control-size: 44px;
-}
-
-.lg-select[data-size="lg"] {
-  --lg-control-size: 44px;
 }
 
 .lg-button {
@@ -413,6 +378,8 @@
 }
 
 .lg-button[data-icon="only"] {
+  /* As wide as it is high, however little room its row has. */
+  flex: none;
   width: var(--lg-control-size, 44px);
   padding: 0;
 }
@@ -521,12 +488,64 @@
   background-color: var(--lg-button-fill);
 }
 
-.lg-button:focus-visible,
-.lg-tab:focus-visible,
-.lg-switch:focus-visible,
-.lg-menu-item:focus-visible {
-  outline: none;
+/* What the keyboard is on brightens, with no ring round it unless a page asks
+   for one with --lg-focus-outline. Where the system is asked for more
+   contrast, or forces its own colours, it has one: brightness alone is lost
+   there. What lies in a piece of glass has it inside its own edge. */
+:is(
+    .lg-button,
+    .lg-tab,
+    .lg-switch,
+    .lg-menu-item,
+    .lg-toolbar-item,
+    .lg-checkbox,
+    .lg-radio input,
+    .lg-stepper button,
+    .lg-sheet-handle,
+    .lg-sidebar-menu-button,
+    .lg-sidebar-menu-sub-button,
+    .lg-sidebar-group-label,
+    .lg-sidebar-group-action,
+    .lg-sidebar-menu-action,
+    .lg-sidebar-menu-disclosure,
+    .lg-scene-picker-item,
+    .lg-scene-picker-search-control
+  ):focus-visible,
+.lg-input[data-focus-ring],
+.lg-select:has(select:focus-visible),
+.lg-slider:has(input:focus-visible) .lg-slider-thumb {
+  outline: var(--lg-focus-outline, none);
+  outline-offset: 2px;
   filter: brightness(1.12);
+}
+
+:is(
+    .lg-tab,
+    .lg-menu-item,
+    .lg-toolbar-item,
+    .lg-stepper button,
+    .lg-sidebar-menu-button,
+    .lg-sidebar-menu-sub-button,
+    .lg-sidebar-group-label,
+    .lg-sidebar-group-action,
+    .lg-sidebar-menu-action,
+    .lg-sidebar-menu-disclosure,
+    .lg-scene-picker-item,
+    .lg-scene-picker-search-control
+  ):focus-visible {
+  outline-offset: -2px;
+}
+
+@media (prefers-contrast: more) {
+  :where(:root) {
+    --lg-focus-outline: 2px solid var(--lg-ring);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(:root) {
+    --lg-focus-outline: 2px solid Highlight;
+  }
 }
 
 /* Tab bar */
@@ -653,10 +672,6 @@
   pointer-events: auto;
   -webkit-touch-callout: none;
   transition: color 200ms ease;
-}
-
-.lg-tab:focus-visible {
-  outline-offset: -2px;
 }
 
 /* A tab's own label, wrapped so its colour can change at once, without the
@@ -885,16 +900,16 @@
   opacity: 0;
 }
 
-/* Segmented control, sized as iOS 26.1's, measured from UIKit: a 44px
-   capsule, segments of 13px labels, and under the selected one a thumb inset
-   2px on every side. Held, the thumb fades and the lens lifts in its place,
-   24px wider and 16px taller. Its track is the tab bar's glass. On a light
+/* Segmented control, as iOS 26.1's, at the height of the controls beside it: a
+   44px capsule, segments of 13px labels, and under the selected one a thumb
+   inset 2px on every side. Held, the lens lifts over the thumb, 24px wider
+   and 16px taller. Its track is the tab bar's glass. On a light
    page it's tinted with iOS's track fill (--lg-segment-track), or the white
    thumb would vanish against a white page; on a dark one it's the glass
    alone, exactly as the tab bar's. */
 .lg-segmented {
   --lg-tab-width: 84px;
-  --lg-tab-height: var(--lg-control-size, 40px);
+  --lg-tab-height: var(--lg-control-size, 44px);
   --lg-tab-inset: 0px;
   --lg-thumb-inset: 2px;
   --lg-lens-grow-x: 24px;
@@ -940,11 +955,6 @@
   background: var(--lg-segment-thumb);
 }
 
-.lg-segmented[data-lifted] .lg-segmented-thumb {
-  opacity: 1;
-  transition-duration: 100ms;
-}
-
 .lg-segmented .lg-tab-lens::before {
   content: none;
 }
@@ -964,7 +974,7 @@
   width: 100%;
   max-width: 360px;
   height: var(--lg-control-size, 44px);
-  padding: 0 var(--lg-control-pad, 14px);
+  padding: 0 var(--lg-control-pad, 16px);
   border-radius: calc(var(--lg-control-size, 44px) / 2);
   color: var(--lg-foreground);
   --lg-glass: var(--lg-field-glass);
@@ -1005,16 +1015,13 @@
 }
 
 .lg-input-icon {
+  display: grid;
   flex: none;
+  place-items: center;
   width: 16px;
   height: 16px;
   color: var(--lg-placeholder);
   opacity: var(--lg-vibrant-icon);
-}
-
-.lg-input-icon {
-  display: grid;
-  place-items: center;
 }
 
 .lg-input-icon > svg {
@@ -1036,11 +1043,6 @@
 .lg-input[data-drawn] input::placeholder,
 .lg-input[data-drawn] .lg-input-icon {
   color: var(--lg-vibrant);
-}
-
-.lg-input[data-focus-ring] {
-  outline: none;
-  filter: brightness(1.12);
 }
 
 /* What's at its far end is quieter than its text, and a key there is drawn
@@ -1384,11 +1386,6 @@
   opacity: 0;
 }
 
-.lg-slider:has(input:focus-visible) .lg-slider-thumb {
-  outline: none;
-  filter: brightness(1.12);
-}
-
 .lg-slider:has(input:disabled) {
   opacity: 0.35;
 }
@@ -1404,6 +1401,16 @@
   display: inline-flex;
 }
 
+/* A menu's options and a combobox's: their height, and how far in from the
+   card's edge they sit. The card's corners are theirs plus that, so they stay
+   concentric. */
+.lg-menu-card,
+.lg-combobox-card {
+  --lg-menu-item-size: 44px;
+  --lg-menu-pad: 6px;
+  border-radius: calc(var(--lg-menu-item-size) / 2 + var(--lg-menu-pad));
+}
+
 .lg-menu-card {
   position: absolute;
   top: 0;
@@ -1411,13 +1418,9 @@
   z-index: 10;
   box-sizing: border-box;
   width: 200px;
-  /* Its options' height and how far in they sit. Its corners are theirs plus that, so they stay concentric. */
-  --lg-menu-item-size: 44px;
-  --lg-menu-pad: 6px;
-  border-radius: calc(var(--lg-menu-item-size) / 2 + var(--lg-menu-pad));
   color: var(--lg-foreground);
   font-size: 14px;
-  transform-origin: calc(100% - 20px) 20px;
+  transform-origin: calc(100% - 22px) 22px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -1426,7 +1429,7 @@
 .lg-menu-card[data-held="start"] {
   right: auto;
   left: 0;
-  transform-origin: 20px 20px;
+  transform-origin: 22px 22px;
 }
 
 /* With no room below it rises from the trigger's foot (see menu.tsx). */
@@ -1512,8 +1515,8 @@
   right: 0;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   pointer-events: none;
 }
 
@@ -1553,7 +1556,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: 14px;
+  border-radius: calc(var(--lg-menu-item-size) / 2);
   background: var(--lg-highlight);
   opacity: 0;
   pointer-events: none;
@@ -1568,10 +1571,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: var(--lg-menu-item-size, 32px);
+  min-height: var(--lg-menu-item-size);
   padding: 6px 16px;
   border: 0;
-  border-radius: calc(var(--lg-menu-item-size, 28px) / 2);
+  border-radius: calc(var(--lg-menu-item-size) / 2);
   color: inherit;
   background: transparent;
   font: inherit;
@@ -1595,12 +1598,7 @@
   height: 18px;
 }
 
-.lg-menu-card .lg-menu-plate {
-  border-radius: calc(var(--lg-menu-item-size) / 2);
-}
-
 .lg-menu-item:focus-visible {
-  outline-offset: -2px;
   background: var(--lg-highlight);
 }
 
@@ -1705,13 +1703,13 @@
 
 .lg-combobox-field.lg-input {
   max-width: none;
-  padding-inline-end: 40px;
+  padding-inline-end: 44px;
 }
 
 .lg-combobox-toggle {
   position: absolute;
   top: 50%;
-  inset-inline-end: 6px;
+  inset-inline-end: 8px;
   display: grid;
   place-items: center;
   width: 28px;
@@ -1750,7 +1748,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 26px;
   overflow: visible;
   color: var(--lg-foreground);
   background: none;
@@ -1769,7 +1766,7 @@
 }
 
 .lg-combobox-card[data-side="top"] > .lg-combobox-list {
-  transform-origin: 50% calc(100% + 6px);
+  transform-origin: 50% calc(100% + var(--lg-menu-pad));
 }
 
 .lg-combobox-card[data-phase="leaving"] {
@@ -1782,8 +1779,8 @@
   pointer-events: none;
 }
 
-/* What it lists scrolls within the card, clear of its corners: 6px in from
-   its top and its bottom, and 3px in from the side its scrollbar is on. A
+/* What it lists scrolls within the card, clear of its corners: a menu's
+   padding in from its top and its bottom, and half that from the side its scrollbar is on. A
    scrollbar that ran the card's whole height would end outside the round of
    its corners. An option the keys bring into view stops at the list's edge,
    as far clear of the card's. */
@@ -1792,28 +1789,27 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  gap: 6px;
-  max-height: calc(min(var(--lg-combobox-height, 264px), var(--lg-combobox-room, 264px)) - 12px);
-  margin-block: 6px;
-  margin-inline-end: 3px;
-  padding-inline: 6px 3px;
-  border-radius: 20px;
+  gap: var(--lg-menu-pad);
+  max-height: calc(min(var(--lg-combobox-height, 264px), var(--lg-combobox-room, 264px)) - 2 * var(--lg-menu-pad));
+  margin-block: var(--lg-menu-pad);
+  margin-inline-end: calc(var(--lg-menu-pad) / 2);
+  padding-inline: var(--lg-menu-pad) calc(var(--lg-menu-pad) / 2);
+  border-radius: calc(var(--lg-menu-item-size) / 2);
   overflow-y: auto;
   overscroll-behavior: contain;
   /* Where scrollbars always show, a thumb on the glass: no track of the page's colour down the list. */
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
   /* The card's top, which its glass comes out of too. */
-  transform-origin: 50% -6px;
+  transform-origin: 50% calc(-1 * var(--lg-menu-pad));
 }
 
 /* The lit option's plate, a menu's: as wide as an option whatever the
    list's width comes to. */
 .lg-combobox-list > .lg-menu-plate {
   left: auto;
-  inset-inline-start: 6px;
-  width: calc(100% - 9px);
-  border-radius: 999px;
+  inset-inline-start: var(--lg-menu-pad);
+  width: calc(100% - 1.5 * var(--lg-menu-pad));
 }
 
 .lg-combobox-option {
@@ -1823,10 +1819,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 44px;
+  min-height: var(--lg-menu-item-size);
   box-sizing: border-box;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: 6px 16px;
+  border-radius: calc(var(--lg-menu-item-size) / 2);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -1849,7 +1845,7 @@
 }
 
 .lg-combobox-empty {
-  padding: 8px 12px;
+  padding: 8px 16px;
   opacity: 0.6;
 }
 
@@ -2064,7 +2060,7 @@
   order: -1;
   box-sizing: border-box;
   min-height: 52px;
-  padding: 6px 15px 0;
+  padding: 6px 16px 0;
   column-gap: 10px;
 }
 
@@ -2139,11 +2135,6 @@ button.lg-sheet-handle::after {
   content: "";
 }
 
-button.lg-sheet-handle:focus-visible {
-  outline: none;
-  filter: brightness(1.12);
-}
-
 /* Its grabber and its bar lie over what it holds, which scrolls under
    them and softens there (see .lg-scroll): `--lg-sheet-over` is how much
    of its top they take. */
@@ -2189,7 +2180,7 @@ button.lg-sheet-handle:focus-visible {
   touch-action: pan-y;
 }
 
-/* Splat viewer components */
+/* Scene picker, and a splat viewer's badge and toolbar */
 .lg-scene-picker-panel.lg-glass {
   --lg-scene-picker-motion: 650ms cubic-bezier(0.4, 0, 0.2, 1);
   position: absolute;
@@ -2229,10 +2220,9 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-scene-picker-drag-handle > span {
   width: 36px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--lg-muted);
-  opacity: 0.45;
+  height: 5px;
+  border-radius: 2.5px;
+  background: var(--lg-track);
 }
 
 .lg-scene-picker-panel:not([data-expanded]) .lg-scene-picker-drag-handle {
@@ -2253,7 +2243,7 @@ button.lg-sheet-handle:focus-visible {
     padding var(--lg-scene-picker-motion);
 }
 
-.lg-scene-picker-search.is-expanded {
+.lg-scene-picker-panel[data-expanded] .lg-scene-picker-search {
   height: 44px;
   padding-inline: 16px;
 }
@@ -2272,23 +2262,13 @@ button.lg-sheet-handle:focus-visible {
   transition: background-color var(--lg-scene-picker-motion);
 }
 
-.lg-scene-picker-search.is-expanded .lg-scene-picker-search-control {
+.lg-scene-picker-panel[data-expanded] .lg-scene-picker-search .lg-scene-picker-search-control {
   padding-inline: 8px;
-  background: var(--lg-scene-picker-field, var(--lg-within));
+  background: var(--lg-scene-picker-fill);
 }
 
 .lg-scene-picker-search-control[role="button"] {
   cursor: pointer;
-}
-
-.lg-scene-picker-search-control:focus-visible {
-  outline: none;
-  background: transparent;
-}
-
-.lg-scene-picker-search-control:focus-within:not([role="button"]) {
-  outline: none;
-  background: var(--lg-scene-picker-field, var(--lg-within));
 }
 
 .lg-scene-picker-search-icon,
@@ -2368,7 +2348,7 @@ button.lg-sheet-handle:focus-visible {
   transition: width var(--lg-scene-picker-motion), opacity 180ms ease;
 }
 
-.lg-scene-picker-search-end.is-hidden {
+.lg-scene-picker-panel:not([data-expanded]) .lg-scene-picker-search-end {
   width: 0;
   overflow: hidden;
   opacity: 0;
@@ -2430,16 +2410,7 @@ button.lg-sheet-handle:focus-visible {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 150ms var(--lg-ease),
-    border-color 150ms var(--lg-ease),
-    color 150ms var(--lg-ease);
-}
-
-.lg-scene-picker-item:focus-visible,
-.lg-splat-performance-action:focus-visible {
-  outline: none;
-  filter: brightness(1.12);
+  transition: background-color 150ms var(--lg-ease);
 }
 
 .lg-scene-picker-item-index {
@@ -2450,7 +2421,7 @@ button.lg-sheet-handle:focus-visible {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--lg-scene-picker-index, var(--lg-within));
+  background: var(--lg-scene-picker-fill);
   color: var(--lg-foreground);
   font-size: 11px;
   font-weight: 700;
@@ -2481,12 +2452,23 @@ button.lg-sheet-handle:focus-visible {
   text-transform: uppercase;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .lg-scene-picker-item:hover {
+    background: var(--lg-highlight);
+  }
+}
+
+/* A dot at the scene's far end, lit on the one that's showing. */
 .lg-scene-picker-item-active {
   flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--lg-within);
+}
+
+.lg-scene-picker-item[data-selected] > .lg-scene-picker-item-active {
+  background: var(--lg-fill);
 }
 
 .lg-scene-picker-empty {
@@ -2530,7 +2512,7 @@ button.lg-sheet-handle:focus-visible {
   height: 44px;
   border-radius: 50%;
   background: var(--lg-within);
-  font-family: var(--lg-font-mono, ui-monospace, monospace);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -2550,7 +2532,7 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-splat-performance-track {
-  stroke: var(--lg-edge);
+  stroke: var(--lg-rail);
 }
 
 .lg-splat-performance-arc {
@@ -2565,7 +2547,7 @@ button.lg-sheet-handle:focus-visible {
   gap: 6px;
   margin: 0;
   padding-inline: 2px;
-  font-family: var(--lg-font-mono, ui-monospace, monospace);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 15px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -2577,12 +2559,6 @@ button.lg-sheet-handle:focus-visible {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
-}
-
-.lg-splat-performance > .lg-splat-performance-action.lg-button {
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
 }
 
 .lg-splat-performance-action svg {
@@ -2603,60 +2579,47 @@ button.lg-sheet-handle:focus-visible {
   color: var(--lg-foreground);
 }
 
-.lg-splat-viewer-toolbar > .lg-splat-viewer-toolbar-toggle.lg-button,
-.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button {
+.lg-splat-viewer-toolbar .lg-button {
+  --lg-control-size: var(--lg-splat-viewer-toolbar-control-size);
   position: relative;
   z-index: 8;
   box-sizing: border-box;
   flex: none;
-  width: var(--lg-splat-viewer-toolbar-control-size);
-  height: var(--lg-splat-viewer-toolbar-control-size);
+  width: var(--lg-control-size);
   padding: 0;
-  border-radius: 50%;
 }
 
-.lg-splat-viewer-toolbar > .lg-splat-viewer-toolbar-toggle.lg-button {
-  --lg-control-size: var(--lg-splat-viewer-toolbar-control-size);
+/* One that's grown under a press, or on, lies over those beside it. */
+.lg-splat-viewer-toolbar .lg-button:is(:active, :focus-visible, [data-pressed], [aria-pressed="true"]) {
+  z-index: 9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lg-splat-viewer-toolbar .lg-button:hover:not(:disabled) {
+    z-index: 9;
+  }
 }
 
 .lg-splat-viewer-toolbar[data-direction="up"] {
   flex-direction: column-reverse;
 }
 
-.lg-splat-viewer-toolbar > .lg-splat-viewer-toolbar-toggle.lg-button > svg {
-  width: 20px;
-  height: 20px;
+/* An icon that doesn't say how it's drawn is drawn in lines, as the library's are. */
+.lg-splat-viewer-toolbar-item.lg-button {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button {
-  --lg-control-size: var(--lg-splat-viewer-toolbar-control-size);
-  transition:
-    background-color 150ms var(--lg-ease),
-    color 150ms var(--lg-ease);
-}
-
-.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button > svg {
+.lg-splat-viewer-toolbar-item.lg-button > svg {
   width: 16px;
   height: 16px;
 }
 
-.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button[aria-pressed="true"] {
+.lg-splat-viewer-toolbar-item.lg-button[aria-pressed="true"] {
   background-color: var(--lg-within);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button:hover:not(:disabled) {
-    z-index: 9;
-  }
-}
-
-.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button:focus-visible {
-  z-index: 9;
-}
-
-.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button:active,
-.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button[aria-pressed="true"] {
-  z-index: 9;
 }
 
 .lg-splat-viewer-toolbar-panel {
@@ -2677,7 +2640,7 @@ button.lg-sheet-handle:focus-visible {
     visibility 0s linear 280ms;
 }
 
-.lg-splat-viewer-toolbar-panel-open {
+.lg-splat-viewer-toolbar-panel[data-open] {
   max-height: 720px;
   overflow: visible;
   margin-top: 0;
@@ -2697,7 +2660,7 @@ button.lg-sheet-handle:focus-visible {
   flex-direction: column-reverse;
 }
 
-.lg-splat-viewer-toolbar[data-direction="up"] .lg-splat-viewer-toolbar-panel-open {
+.lg-splat-viewer-toolbar[data-direction="up"] .lg-splat-viewer-toolbar-panel[data-open] {
   margin-bottom: 0;
 }
 
@@ -2726,9 +2689,8 @@ button.lg-sheet-handle:focus-visible {
   .lg-scene-picker-search-end,
   .lg-scene-picker-item,
   .lg-splat-performance-arc,
-  .lg-splat-viewer-toolbar-toggle.lg-button,
   .lg-splat-viewer-toolbar-panel,
-  .lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button {
+  .lg-splat-viewer-toolbar .lg-button {
     transition: none;
   }
 }
@@ -2811,11 +2773,6 @@ button.lg-sheet-handle:focus-visible {
 /* A button given its own `size` keeps it. */
 .lg-dialog-actions > .lg-button:not([data-size]) {
   --lg-control-size: var(--lg-dialog-action-size);
-}
-
-.lg-dialog-actions > .lg-button:focus-visible {
-  outline: none;
-  filter: brightness(1.12);
 }
 
 /* Its buttons are of its glass (see Glass on glass), but an alert's glass is
@@ -3366,8 +3323,13 @@ button.lg-sheet-handle:focus-visible {
   top: calc(var(--lg-sidebar-inset, 0px) + 6px);
 }
 
-/* Down a page that scrolls under the panel, it stays in the panel's corner. */
-/* A circle concentric with the panel corner: 38px radius - 22px = 16px in. */
+/* Out of the panel it's a window's button, at the window's inset. */
+.lg-sidebar[data-state="collapsed"]:is([data-collapsible="offcanvas"], [data-mobile]) > .lg-sidebar-bar > .lg-sidebar-trigger {
+  top: var(--lg-sidebar-inset, 0px);
+}
+
+/* Down a page that scrolls under the panel, it stays in the panel's corner: a
+   circle concentric with it, 38px radius - 22px = 16px in. */
 .lg-sidebar-bar > .lg-sidebar-trigger {
   position: sticky;
   top: calc(var(--lg-sidebar-inset, 0px) + 16px);
@@ -3403,9 +3365,6 @@ button.lg-sheet-handle:focus-visible {
   align-self: flex-end;
   width: 44px;
   height: 44px;
-  /* Where the trigger sits: 16px in from the panel corner, past the 16px padding. */
-  margin-block-start: 0;
-  margin-inline-end: -4px;
 }
 
 /* What the content's leading edge keeps clear for it once the panel's gone:
@@ -3718,7 +3677,7 @@ button.lg-sheet-handle:focus-visible {
 .lg-sidebar-separator {
   flex: none;
   height: 1px;
-  margin: 0 10px;
+  margin: 0 14px;
   border: 0;
   background: var(--lg-separator);
 }
@@ -3740,7 +3699,8 @@ button.lg-sheet-handle:focus-visible {
   width: 100%;
   height: 24px;
   margin: 0;
-  padding: 0 8px;
+  /* In line with its rows' icons. */
+  padding: 0 14px;
   border: 0;
   border-radius: 6px;
   background: none;
@@ -3830,9 +3790,22 @@ button.lg-sheet-handle:focus-visible {
   top: 1px;
 }
 
+/* What lies at a row's far end is in the middle of its height, and as far in
+   from its round end as from its top and its foot. */
 .lg-sidebar-menu-action,
 .lg-sidebar-menu-disclosure {
-  top: 4px;
+  top: 50%;
+  translate: 0 -50%;
+  inset-inline-end: 11px;
+}
+
+/* A row that holds others is as tall as all of them: there it's in the middle of the first. */
+.lg-sidebar-menu-item:has(> .lg-sidebar-collapse) > :is(.lg-sidebar-menu-action, .lg-sidebar-menu-badge, .lg-sidebar-menu-disclosure) {
+  top: 22px;
+}
+
+.lg-sidebar-menu-item:has(> .lg-sidebar-collapse):has(> [data-size="sm"]) > :is(.lg-sidebar-menu-action, .lg-sidebar-menu-badge, .lg-sidebar-menu-disclosure) {
+  top: 14px;
 }
 
 .lg-sidebar-group:has(> .lg-sidebar-group-action) > .lg-sidebar-group-label {
@@ -3915,7 +3888,8 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-sidebar-panel .lg-sidebar-menu-sub {
   padding: 2px 0 0;
-  padding-inline-start: 26px;
+  /* Its rows' labels start where the label over them does, past that one's icon. */
+  padding-inline-start: 30px;
 }
 
 .lg-sidebar-menu-button,
@@ -3930,7 +3904,6 @@ button.lg-sheet-handle:focus-visible {
   padding: 6px 14px;
   border: 0;
   border-radius: 999px;
-  font-size: 15px;
   overflow: hidden;
   background: none;
   color: inherit;
@@ -3947,16 +3920,13 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-sidebar-menu-button[data-size="sm"],
 .lg-sidebar-menu-sub-button {
-  min-height: 24px;
+  min-height: 28px;
   padding-block: 2px;
   font-size: 12px;
 }
 
 .lg-sidebar-menu-button[data-size="lg"] {
-  gap: 10px;
-  min-height: 44px;
   padding: 6px 16px;
-  border-radius: 999px;
 }
 
 /* An icon keeps its size and takes the accent colour, as a macOS sidebar's
@@ -3986,27 +3956,27 @@ button.lg-sheet-handle:focus-visible {
 
 /* Room at a row's far end for what lies over it there. */
 .lg-sidebar-menu-item:has(> .lg-sidebar-menu-action, > .lg-sidebar-menu-disclosure) > .lg-sidebar-menu-button {
-  padding-inline-end: 30px;
+  padding-inline-end: 37px;
 }
 
 .lg-sidebar-menu-item:has(> .lg-sidebar-menu-badge) > .lg-sidebar-menu-button {
-  padding-inline-end: 38px;
+  padding-inline-end: 42px;
 }
 
 .lg-sidebar-menu-item:has(> .lg-sidebar-menu-badge):has(> .lg-sidebar-menu-action, > .lg-sidebar-menu-disclosure)
   > .lg-sidebar-menu-button {
-  padding-inline-end: 62px;
+  padding-inline-end: 69px;
 }
 
 .lg-sidebar-menu-item:has(> .lg-sidebar-menu-action, > .lg-sidebar-menu-disclosure) > .lg-sidebar-menu-badge {
-  inset-inline-end: 32px;
+  inset-inline-end: 39px;
 }
 
 .lg-sidebar-menu-badge {
   position: absolute;
   top: 50%;
   translate: 0 -50%;
-  inset-inline-end: 10px;
+  inset-inline-end: 14px;
   display: flex;
   align-items: center;
   height: 30px;
@@ -4039,16 +4009,6 @@ button.lg-sheet-handle:focus-visible {
   color: var(--lg-sidebar-selection-foreground, var(--lg-muted));
 }
 
-.lg-sidebar-menu-button:focus-visible,
-.lg-sidebar-menu-sub-button:focus-visible,
-.lg-sidebar-group-label:focus-visible,
-.lg-sidebar-group-action:focus-visible,
-.lg-sidebar-menu-action:focus-visible,
-.lg-sidebar-menu-disclosure:focus-visible {
-  outline: none;
-  filter: brightness(1.12);
-}
-
 /* Down to its icons: each row is as wide as its icon, with its label cut off
    rather than taken away, so it still has its name; headings, counts and the
    rows under rows are put away. */
@@ -4059,6 +4019,10 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"] :is(.lg-sidebar-header, .lg-sidebar-footer) {
   padding: 6px;
+}
+
+.lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-content {
+  padding-bottom: 6px;
 }
 
 .lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-menu-button {
@@ -4077,14 +4041,6 @@ button.lg-sheet-handle:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-menu-button[data-size="lg"] {
-  padding: 6px;
-}
-
-.lg-sidebar[data-state="collapsed"][data-collapsible="icon"] .lg-sidebar-content {
-  padding-bottom: 6px;
 }
 
 /* A heading keeps its line, so the icons under it stay where they are. */
@@ -4201,8 +4157,6 @@ button.lg-sheet-handle:focus-visible {
   flex: none;
   align-items: center;
   height: 44px;
-  gap: 4px;
-  padding: 0 4px;
   border-radius: 22px;
   box-shadow:
     inset 0 0 0 0.5px var(--lg-edge),
@@ -4232,10 +4186,9 @@ button.lg-sheet-handle:focus-visible {
   border-radius: 22px;
 }
 
-.lg-toolbar .lg-input-clear {
-  margin-inline-end: -12px;
-}
-
+/* Its buttons fill its glass edge to edge: a circle for an icon alone, and
+   wider for one that needs it. They're round where the glass is, at the
+   group's ends, and straight between. */
 .lg-toolbar-item {
   display: grid;
   place-items: center;
@@ -4243,9 +4196,9 @@ button.lg-sheet-handle:focus-visible {
   min-width: 44px;
   height: 44px;
   margin: 0;
-  padding: 0;
+  padding: 0 8px;
   border: 0;
-  border-radius: 22px;
+  border-radius: 0;
   background: none;
   color: inherit;
   font: inherit;
@@ -4257,51 +4210,24 @@ button.lg-sheet-handle:focus-visible {
   -webkit-user-select: none;
 }
 
-.lg-toolbar-item[aria-label] {
-  width: 44px;
+/* One with no icon shows its label. */
+.lg-toolbar-item:not([aria-label]) {
+  padding-inline: 14px;
+}
+
+.lg-toolbar-item:first-child {
+  border-start-start-radius: 22px;
+  border-end-start-radius: 22px;
+}
+
+.lg-toolbar-item:last-child {
+  border-start-end-radius: 22px;
+  border-end-end-radius: 22px;
 }
 
 .lg-toolbar-item > svg {
   width: 18px;
   height: 18px;
-}
-
-/* A button alone on its glass is the glass: it fills it, edge to edge. */
-.lg-toolbar-item:only-child {
-  height: 44px;
-  margin-inline: -4px;
-  border-radius: 22px;
-}
-
-.lg-toolbar-item:only-child:not([aria-label]) {
-  padding-inline: 14px;
-}
-
-/* A group keeps a round outside edge and straight edges between its buttons. */
-.lg-toolbar-group > .lg-toolbar-item:not(:only-child) {
-  border-radius: 0;
-}
-
-.lg-toolbar-group > .lg-toolbar-item:first-child {
-  margin-inline-start: -4px;
-}
-
-.lg-toolbar-group > .lg-toolbar-item + .lg-toolbar-item {
-  margin-inline-start: -4px;
-}
-
-.lg-toolbar-group > .lg-toolbar-item:last-child {
-  margin-inline-end: -4px;
-}
-
-.lg-toolbar-group > .lg-toolbar-item:not(:only-child):first-child {
-  border-start-start-radius: 22px;
-  border-end-start-radius: 22px;
-}
-
-.lg-toolbar-group > .lg-toolbar-item:not(:only-child):last-child {
-  border-start-end-radius: 22px;
-  border-end-end-radius: 22px;
 }
 
 /* Under the pointer a button darkens a little, at once, as on macOS; one
@@ -4319,11 +4245,6 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-toolbar-item:disabled {
   opacity: 0.35;
-}
-
-.lg-toolbar-item:focus-visible {
-  outline: none;
-  filter: brightness(1.12);
 }
 
 /* The small controls: a checkbox, radio buttons, a stepper, a pop-up button
@@ -4394,12 +4315,6 @@ button.lg-sheet-handle:focus-visible {
   opacity: 0.4;
 }
 
-.lg-checkbox:focus-visible,
-.lg-radio input:focus-visible {
-  outline: none;
-  filter: brightness(1.12);
-}
-
 .lg-radio-group {
   display: flex;
   flex-direction: column;
@@ -4442,12 +4357,15 @@ button.lg-sheet-handle:focus-visible {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Round where the glass is, at its ends, and straight between. */
 .lg-stepper button:first-child {
-  border-radius: calc(var(--lg-control-size, 32px) / 2) 0 0 calc(var(--lg-control-size, 32px) / 2);
+  border-start-start-radius: calc(var(--lg-control-size, 32px) / 2);
+  border-end-start-radius: calc(var(--lg-control-size, 32px) / 2);
 }
 
 .lg-stepper button:last-of-type {
-  border-radius: 0 calc(var(--lg-control-size, 32px) / 2) calc(var(--lg-control-size, 32px) / 2) 0;
+  border-start-end-radius: calc(var(--lg-control-size, 32px) / 2);
+  border-end-end-radius: calc(var(--lg-control-size, 32px) / 2);
 }
 
 /* A hairline between the two, as iOS draws it. */
@@ -4474,18 +4392,10 @@ button.lg-sheet-handle:focus-visible {
   white-space: nowrap;
 }
 
-.lg-stepper button:focus-visible {
-  outline: none;
-  filter: brightness(1.12);
-}
-
 .lg-stepper svg,
 .lg-select svg {
   width: 16px;
   height: 16px;
-}
-
-.lg-splat-viewer-toolbar .lg-splat-viewer-toolbar-item.lg-button {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -4551,11 +4461,6 @@ button.lg-sheet-handle:focus-visible {
   .lg-select select {
     font-size: max(16px, var(--lg-control-font, 14px));
   }
-}
-
-.lg-select:has(select:focus-visible) {
-  outline: none;
-  filter: brightness(1.12);
 }
 
 .lg-select[data-disabled] {
@@ -4760,44 +4665,13 @@ button.lg-sheet-handle:focus-visible {
   .lg-tab-bar {
     outline: 1px solid ButtonText;
   }
-
-  .lg-switch:focus-visible {
-    outline: 2px solid Highlight;
-  }
-
-  /* What's inside them is left as drawn too, so its focus ring is named here. */
-  .lg-tab:focus-visible,
-  .lg-slider:has(input:focus-visible) .lg-slider-thumb {
-    outline-color: Highlight;
-  }
 }
 
-/* Glass on glass */
+/* Mobile dock */
 
-/* Glass on glass (see glassUnder) is a faint layer on the glass under it,
-   with its own rim and edge: that glass is what's behind it, not the page.
-   Last, and doubled, to come after each component's own glass and before a
-   page's. */
-.lg-glass.lg-glass[data-within] {
-  --lg-glass: var(--lg-within);
-  --lg-glass-active: var(--lg-within-active);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/* A segmented control's track is that layer too, grey enough there for its thumb. */
-.lg-segmented > .lg-tab-bar-glass[data-within] {
-  background-image: var(--lg-rim, none);
-}
-
-/* Out of the panel it's a window button: 44px, at the window's inset. */
-.lg-sidebar[data-state="collapsed"]:is([data-collapsible="offcanvas"], [data-mobile]) > .lg-sidebar-bar > .lg-sidebar-trigger {
-  top: var(--lg-sidebar-inset, 0px);
-  width: 44px;
-  height: 44px;
-}
-
-/* Mobile Dock: floating bottom glass sheet with a sliding pill navigation bar. */
+/* A tab bar in a capsule of glass over the page's foot, which grows into a
+   sheet over it. Every corner is concentric: a 48px tab (r 24) + the bar's 4px
+   + the dock's 8px = 36px, half its 72px. */
 .lg-mobile-dock-wrap {
   position: absolute;
   inset-inline: 0;
@@ -4811,11 +4685,11 @@ button.lg-sheet-handle:focus-visible {
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lg-mobile-dock-wrap.is-hidden {
+.lg-mobile-dock-wrap[data-hidden] {
   transform: translateY(calc(100% + 40px));
 }
 
-.lg-mobile-dock-wrap.is-hidden * {
+.lg-mobile-dock-wrap[data-hidden] * {
   pointer-events: none !important;
 }
 
@@ -4840,7 +4714,7 @@ button.lg-sheet-handle:focus-visible {
     box-shadow 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.lg-mobile-dock.lg-glass.is-expanded {
+.lg-mobile-dock.lg-glass[data-expanded] {
   height: var(--lg-mobile-dock-height, min(360px, 70vh));
   box-shadow: 0 20px 60px -15px var(--lg-shadow);
 }
@@ -4858,7 +4732,7 @@ button.lg-sheet-handle:focus-visible {
   transition: opacity 200ms ease-out;
 }
 
-.lg-mobile-dock.is-expanded > .lg-mobile-dock-content {
+.lg-mobile-dock[data-expanded] > .lg-mobile-dock-content {
   flex: 1;
   height: auto;
   padding: 8px 8px 0;
@@ -4866,7 +4740,7 @@ button.lg-sheet-handle:focus-visible {
   pointer-events: auto;
 }
 
-.lg-mobile-dock-content.is-ready {
+.lg-mobile-dock-content[data-ready] {
   opacity: 1;
 }
 
@@ -4892,7 +4766,7 @@ button.lg-sheet-handle:focus-visible {
   width: 100%;
 }
 
-.lg-mobile-dock.is-expanded > .lg-mobile-dock-bar-wrap {
+.lg-mobile-dock[data-expanded] > .lg-mobile-dock-bar-wrap {
   margin-top: 8px;
 }
 
@@ -4914,6 +4788,28 @@ button.lg-sheet-handle:focus-visible {
   min-width: 0;
 }
 
+.lg-mobile-dock-bar.lg-tab-bar .lg-tab-copy {
+  flex: none;
+  width: var(--lg-tab-width);
+  min-width: 0;
+}
+
+/* An icon that's filled while its tab is the one that's open. */
+.lg-mobile-dock-icon {
+  display: contents;
+}
+
+.lg-mobile-dock-icon > svg {
+  width: 26px;
+  height: 26px;
+}
+
+:is(.lg-tab[data-selected], .lg-tab-tint) .lg-mobile-dock-icon[data-filled] > svg {
+  fill: currentColor;
+}
+
+/* Mobile chat */
+
 .lg-chat-bot-mobile {
   display: flex;
   flex-direction: column;
@@ -4930,15 +4826,14 @@ button.lg-sheet-handle:focus-visible {
   flex: none;
 }
 
-.lg-chat-bot-mobile-send > svg {
-  display: flex;
-  width: 19px;
-  height: 19px;
-}
-
 .lg-chat-bot-mobile-messages {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
   min-height: 0;
+  padding: 6px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -4948,19 +4843,11 @@ button.lg-sheet-handle:focus-visible {
   display: none;
 }
 
-.lg-chat-bot-mobile-messages {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  padding: 6px 12px;
-}
-
 .lg-chat-bot-mobile-empty {
   display: grid;
   flex: 1;
   place-items: center;
-  color: color-mix(in srgb, var(--lg-foreground) 58%, transparent);
+  color: var(--lg-muted);
   text-align: center;
 }
 
@@ -4986,7 +4873,7 @@ button.lg-sheet-handle:focus-visible {
 
 .lg-chat-bot-mobile-message[data-role="user"] .lg-chat-bot-mobile-bubble {
   border-radius: 18px 18px 5px 18px;
-  background: var(--lg-blue, #0a84ff);
+  background: var(--lg-fill);
   color: #fff;
 }
 
@@ -5022,55 +4909,31 @@ button.lg-sheet-handle:focus-visible {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
-  margin: -1px;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
 }
 
 .lg-chat-bot-mobile-composer {
   display: flex;
   flex: none;
   align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 44px;
   min-width: 0;
   gap: 10px;
 }
 
+/* Its text starts as far in as a message's does. */
 .lg-chat-bot-mobile-composer > .lg-input {
+  --lg-control-pad: 12px;
   flex: 1;
   min-width: 0;
-  width: 100%;
   max-width: none;
-  height: 44px;
-  padding: 6px 12px;
-  --lg-control-size: 44px;
-}
-
-.lg-chat-bot-mobile-composer .lg-chat-bot-mobile-send {
-  flex: none;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 6px 12px;
-  border-radius: 50%;
 }
 
 @keyframes lg-chat-bot-mobile-pulse {
   to {
     opacity: 1;
   }
-}
-
-.lg-mobile-dock-bar.lg-tab-bar .lg-tab-copy {
-  flex: none;
-  width: var(--lg-tab-width);
-  min-width: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5083,4 +4946,22 @@ button.lg-sheet-handle:focus-visible {
   .lg-chat-bot-mobile-typing > span {
     animation: none;
   }
+}
+
+/* Glass on glass */
+
+/* Glass on glass (see glassUnder) is a faint layer on the glass under it,
+   with its own rim and edge: that glass is what's behind it, not the page.
+   Last, and doubled, to come after each component's own glass and before a
+   page's. */
+.lg-glass.lg-glass[data-within] {
+  --lg-glass: var(--lg-within);
+  --lg-glass-active: var(--lg-within-active);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* A segmented control's track is that layer too, grey enough there for its thumb. */
+.lg-segmented > .lg-tab-bar-glass[data-within] {
+  background-image: var(--lg-rim, none);
 }

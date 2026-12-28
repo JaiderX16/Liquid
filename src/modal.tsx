@@ -38,7 +38,7 @@ export interface ModalProps extends Omit<HTMLAttributes<HTMLDialogElement>, "tit
   footer?: ReactNode;
   /** Whether Escape or a press outside closes it. Its close button always does. */
   dismissible?: boolean;
-  /** The size of every Button, Input, Select, Stepper and Segmented Control inside that sets none: `sm` 28, `md` 32 or `lg` 40 px. */
+  /** The size of every Button, Input, Select, Stepper and Segmented Control inside that sets none: `sm` 28, `md` 32 or `lg` 44 px. */
   size?: "sm" | "md" | "lg";
   children?: ReactNode;
 }

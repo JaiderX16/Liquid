@@ -119,6 +119,20 @@ test("Select defaults to 44px and its large size is also 44px", () => {
   expect(getComputedStyle(field).getPropertyValue("--lg-control-size")).toBe("44px");
 });
 
+test("a stepper's and a select's icons are drawn in lines", () => {
+  render(
+    <>
+      <Stepper aria-label="Copies" />
+      <Select aria-label="Appearance" items={looks} />
+    </>,
+  );
+  for (const icon of document.querySelectorAll(".lg-stepper svg, .lg-select svg")) {
+    expect(getComputedStyle(icon).strokeWidth).toBe("1.8");
+    expect(getComputedStyle(icon).strokeLinecap).toBe("round");
+  }
+  expect(document.querySelectorAll(".lg-stepper svg, .lg-select svg")).toHaveLength(3);
+});
+
 test("Progress says how far along it is, or that it isn't known", () => {
   const { rerender } = render(<Progress aria-label="Uploading" value={30} max={120} />);
   const bar = screen.getByRole("progressbar", { name: "Uploading" });

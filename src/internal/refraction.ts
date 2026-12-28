@@ -822,23 +822,6 @@ function bend(element: HTMLElement, source: HTMLElement): Fitting {
 const VAST = 80_000;
 
 /**
- * Bends what's behind the element. Content marked `data-glisse-backdrop`
- * behind it is bent in every browser: filtered with the glass's lens placed
- * where the glass stands, or in WebKit drawn bent by the glass. Over anything else, Chromium filters the live
- * backdrop with the same lens, and other browsers keep the frost and the lit
- * rim. `selection` is the tab bar's lifted lens, whose own bend is below;
- * with `bendsBackdrop` false it only takes its rims, and bends its backdrop
- * itself.
- *
- * The glass reads its settings (--lg-glass-bend, --lg-glass-dispersion,
- * --lg-rim-shine) when it fits, and again each time it renders, so settings
- * set from React, on it or above it, take effect at once.
- *
- * Plain glass with `bendsBackdrop` false only frosts what's behind it, as
- * glass too large to bend does (see VAST), and as any glass does under
- * `data-glisse-refraction="off"` (see flat, in lens.ts).
- */
-/**
  * The glass this stands on, if it's inside one. Glass on glass has the glass under it behind it, not the page: it's
  * a faint layer on that (see styles.css), as a control in a panel is on a Mac. What opens over the page from inside
  * glass, as a menu's card, isn't on it.
@@ -851,6 +834,23 @@ export function glassUnder(element: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/**
+ * Bends what's behind the element. Content marked `data-glisse-backdrop`
+ * behind it is bent in every browser: filtered with the glass's lens placed
+ * where the glass stands, or in WebKit drawn bent by the glass. Over anything
+ * else, Chromium filters the live backdrop with the same lens, and other
+ * browsers keep the frost and the lit rim. `selection` is the tab bar's lifted lens, whose own bend is below;
+ * with `bendsBackdrop` false it only takes its rims, and bends its backdrop
+ * itself.
+ *
+ * The glass reads its settings (--lg-glass-bend, --lg-glass-dispersion,
+ * --lg-rim-shine) when it fits, and again each time it renders, so settings
+ * set from React, on it or above it, take effect at once.
+ *
+ * Plain glass with `bendsBackdrop` false only frosts what's behind it, as
+ * glass too large to bend does (see VAST), and as any glass does under
+ * `data-glisse-refraction="off"` (see flat, in lens.ts).
+ */
 export function useRefraction(ref: RefObject<HTMLElement | null>, selection = false, bendsBackdrop = true): void {
   const refit = useRef<(() => void) | null>(null);
   // Its rim is painted before it's first seen. The rest of its fitting, the

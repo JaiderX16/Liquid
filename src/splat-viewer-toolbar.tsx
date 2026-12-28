@@ -1,7 +1,6 @@
 import {
   forwardRef,
   useId,
-  useState,
   type ForwardRefExoticComponent,
   type HTMLAttributes,
   type ReactNode,
@@ -10,11 +9,14 @@ import {
 
 import { Button } from "./button";
 import { Glass } from "./glass";
+import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
 
 export interface SplatViewerToolbarItem {
   id: string;
+  /** Names the button. */
   label: string;
+  /** Its tooltip: its label, if there's none. */
   title?: string;
   icon?: ReactNode;
   onSelect: () => void;
@@ -26,15 +28,20 @@ export interface SplatViewerToolbarItem {
 export type SplatViewerToolbarSection = SplatViewerToolbarItem[];
 
 export interface SplatViewerToolbarProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  /** Its buttons, in sections with a line between. */
   items: SplatViewerToolbarSection[];
+  /** The toggle's icon while the controls are hidden. */
   openIcon: ReactNode;
+  /** The toggle's icon while the controls are showing. */
   closeIcon: ReactNode;
+  /** Which way the controls open from the toggle. */
   direction?: "up" | "down";
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   openLabel?: string;
   closeLabel?: string;
+  /** The controls' `id`; one of its own if there's none. */
   panelId?: string;
 }
 
@@ -48,47 +55,42 @@ export const SplatViewerToolbar: ForwardRefExoticComponent<SplatViewerToolbarPro
     openIcon,
     closeIcon,
     direction = "down",
-    open,
+    open: openProp,
     defaultOpen = false,
     onOpenChange,
     openLabel = "Show viewer tools",
     closeLabel = "Hide viewer tools",
     panelId,
+    "aria-label": label = "Viewer tools",
     className,
     ...props
   },
-  forwardedRef,
+  ref,
 ) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const isOpen = open ?? uncontrolledOpen;
+  const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
   const generatedId = useId();
   const resolvedPanelId = panelId ?? `lg-splat-viewer-toolbar-${generatedId}`;
-  const { ["aria-label"]: ariaLabel, ...navProps } = props;
   const sections = items.filter((section) => section.length > 0);
 
-  const changeOpen = (next: boolean) => {
-    if (open === undefined) setUncontrolledOpen(next);
-    if (next !== isOpen) onOpenChange?.(next);
-  };
-
   return (
-    <nav ref={forwardedRef} className={cx("lg-splat-viewer-tools", className)} aria-label={ariaLabel ?? "Viewer tools"} {...navProps}>
+    <nav ref={ref} className={cx("lg-splat-viewer-tools", className)} aria-label={label} {...props}>
       <Glass className="lg-splat-viewer-toolbar" data-direction={direction}>
         <Button
           className="lg-splat-viewer-toolbar-toggle"
           size="lg"
-          icon={isOpen ? closeIcon : openIcon}
-          aria-label={isOpen ? closeLabel : openLabel}
-          title={isOpen ? closeLabel : openLabel}
+          icon={open ? closeIcon : openIcon}
+          aria-label={open ? closeLabel : openLabel}
+          title={open ? closeLabel : openLabel}
           aria-controls={resolvedPanelId}
-          aria-expanded={isOpen}
-          onClick={() => changeOpen(!isOpen)}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
         />
         <div
           id={resolvedPanelId}
-          className={cx("lg-splat-viewer-toolbar-panel", isOpen && "lg-splat-viewer-toolbar-panel-open")}
-          aria-hidden={!isOpen}
-          inert={!isOpen}
+          className="lg-splat-viewer-toolbar-panel"
+          data-open={open ? "" : undefined}
+          aria-hidden={!open}
+          inert={!open}
         >
           <span className="lg-splat-viewer-toolbar-separator" aria-hidden="true" />
           {sections.map((section, sectionIndex) => (

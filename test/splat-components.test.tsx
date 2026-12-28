@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { expect, test, vi } from "vitest";
 
 import { ScenePicker, SplatPerformanceBadge } from "../src";
@@ -61,9 +62,24 @@ test("flattens its bottom corners progressively as it is dragged toward full hei
   fireEvent.pointerDown(handle, { pointerId: 1, clientY: 400 });
   fireEvent.pointerMove(handle, { pointerId: 1, clientY: 400 - movement });
 
-  expect(panel.style.borderBottomLeftRadius).toBe("16px");
-  expect(panel.style.borderBottomRightRadius).toBe("16px");
+  // Open they're 38px, concentric with the 44px controls 16px in: half of that, half way.
+  expect(panel.style.borderTopLeftRadius).toBe("38px");
+  expect(panel.style.borderBottomLeftRadius).toBe("19px");
+  expect(panel.style.borderBottomRightRadius).toBe("19px");
   fireEvent.pointerUp(handle, { pointerId: 1, clientY: 400 - movement });
+});
+
+test("marks the scene that's showing, and passes what else it's given to its panel", () => {
+  const ref = createRef<HTMLDivElement>();
+  render(<ScenePicker ref={ref} items={items} value="source" defaultOpen id="scenes" closeLabel="Cerrar" />);
+  const showing = screen.getByRole("button", { name: "02 Apata Fuente SPLAT" });
+  const other = screen.getByRole("button", { name: "01 Scene SPLAT" });
+  const dot = (scene: HTMLElement) => getComputedStyle(scene.querySelector(".lg-scene-picker-item-active")!).background;
+  expect(dot(showing)).toBe("var(--lg-fill)");
+  expect(dot(other)).toBe("var(--lg-within)");
+  expect(ref.current).toBe(screen.getByRole("dialog", { name: "Scenes" }));
+  expect(ref.current!.id).toBe("scenes");
+  expect(screen.getByRole("button", { name: "Cerrar" })).toBeTruthy();
 });
 
 test("shows the compact active-splat count and keeps unknown readings explicit", () => {

@@ -234,7 +234,8 @@ const TOKENS: [string, string][] = [
   ["--lg-glass-depth", "Over a picture, the bevel's width as a share of half the glass's shorter side. At 1 the glass is a dome: a lens. Glass only; the controls' lenses are tuned."],
   ["--lg-glass-dispersion", "How far the rim splits colours. 0 turns it off."],
   ["--lg-glass-zoom", "Over a picture, how much the glass magnifies it about its centre. 1 by default. Glass only."],
-  ["--lg-rim-shine", "How bright the light on the rim is, from 0 to 1."],
+  ["--lg-rim-shine", "How bright the light on the rim is, from 0, the default, to 1."],
+  ["--lg-focus-outline", "A ring round what the keyboard is on, such as 2px solid. None by default: it brightens instead."],
   ["--lg-press-stretch", "Whether a drag stretches and squashes pressed glass: normal, the default, or none."],
   ["--lg-corner-shape", "The shape of every corner: round, the default, or squircle."],
   ["--lg-fill", "The accent colour of filled buttons and sliders."],
@@ -421,7 +422,7 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "value", type: "string | null", description: "The selected segment, when controlled." },
       { name: "defaultValue", type: "string | null", description: "The segment selected at first, when uncontrolled." },
       { name: "onValueChange", type: "(value: string) => void", description: "Called when a segment is chosen." },
-      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 40 px. With none, its own, or the size of the Modal it's in." },
+      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 44 px. With none, its own, or the size of the Modal it's in." },
       NATIVE("HTMLAttributes<HTMLDivElement>"),
     ],
   },
@@ -601,7 +602,7 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "action", type: "ReactNode", description: "What sits in its top's far corner, such as a Done button. The close button then takes the near one." },
       { name: "footer", type: "ReactNode", description: "The buttons along its bottom edge." },
       { name: "dismissible", type: "boolean", default: "true", description: "Whether Escape or a press outside closes it." },
-      { name: "size", type: `"sm" | "md" | "lg"`, description: "The height of every Button, Input, Select, Stepper and Segmented Control inside that sets none: 28, 32 or 40 px." },
+      { name: "size", type: `"sm" | "md" | "lg"`, description: "The height of every Button, Input, Select, Stepper and Segmented Control inside that sets none: 28, 32 or 44 px." },
       NATIVE("HTMLAttributes<HTMLDialogElement>"),
     ],
   },
@@ -699,7 +700,7 @@ const COMPONENTS: Record<string, Doc> = {
           </li>
         </ul>
         <p>
-          <code>--lg-sidebar-width</code> (240px), <code>--lg-sidebar-width-icon</code> (50px) and <code>--lg-sidebar-glass</code> set its
+          <code>--lg-sidebar-width</code> (240px), <code>--lg-sidebar-width-icon</code> (56px) and <code>--lg-sidebar-glass</code> set its
           width and colour.
         </p>
       </>
@@ -774,7 +775,7 @@ const COMPONENTS: Record<string, Doc> = {
     <SidebarTrigger />
     <SearchField placeholder="Search" />
   </SidebarHeader>
-  <ScrollArea bar={102} foot={56}>
+  <ScrollArea bar={128} foot={76}>
     <SidebarContent>…</SidebarContent>
   </ScrollArea>
   <SidebarFooter>…</SidebarFooter>
@@ -896,7 +897,7 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "min", type: "number", description: "The least it goes down to." },
       { name: "max", type: "number", description: "The most it goes up to." },
       { name: "step", type: "number", default: "1", description: "How much a press adds or takes away." },
-      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 40 px. With none, its own, or the size of the Modal it's in." },
+      { name: "size", type: `"sm" | "md" | "lg"`, description: "Its height: 28, 32 or 44 px. With none, its own, or the size of the Modal it's in." },
       { name: "name", type: "string", description: "The name its value is submitted under in a form." },
       { name: "disabled", type: "boolean", description: "Turns both buttons off." },
       NATIVE("HTMLAttributes<HTMLDivElement>"),
@@ -950,10 +951,12 @@ const messages: ChatBotMobileMessage[] = [
       { name: "defaultValue", type: "string", default: `""`, description: "The initial composer draft, when uncontrolled." },
       { name: "onValueChange", type: "(value: string) => void", description: "Called when the composer draft changes." },
       { name: "disabled", type: "boolean", default: "false", description: "Disables the composer and send button." },
-      { name: "placeholder", type: "string", default: `"Escribe un mensaje..."`, description: "The composer placeholder and accessible name." },
+      { name: "placeholder", type: "string", default: `"Write a message…"`, description: "The composer placeholder and accessible name." },
       { name: "emptyMessage", type: "ReactNode", default: `"Start a conversation."`, description: "What appears when there are no messages." },
-      { name: "className", type: "string", description: "A class added to the chat container." },
-      { name: "style", type: "CSSProperties", description: "Inline styles for the chat container." },
+      { name: "conversationLabel", type: "string", default: `"Conversation"`, description: "The accessible name of the conversation." },
+      { name: "sendLabel", type: "string", default: `"Send message"`, description: "The accessible name of the send button." },
+      { name: "typingLabel", type: "string", default: `"Assistant is typing"`, description: "What's read out for the typing indicator." },
+      NATIVE("HTMLAttributes<HTMLDivElement>"),
     ],
   },
   "post-card": {
@@ -1000,7 +1003,7 @@ const post = {
     usage: `import { MobileDock } from "glisse";\n\n<MobileDock\n  items={[\n    { id: "home", label: "Home", icon: <HomeIcon />, filled: true },\n    { id: "search", label: "Search", icon: <SearchIcon />, content: <SearchPanel /> },\n    { id: "library", label: "Library", icon: <LayersIcon /> },\n  ]}\n  defaultValue="home"\n/>`,
     examples: [{ name: "mobile-dock", scene: "sonoma", height: 420 }],
     props: [
-      { name: "items", type: "MobileDockItem[]", description: "Tabs with id, label, optional icon, filled active style, expandable content and custom height." },
+      { name: "items", type: "MobileDockItem[]", description: "Tabs with an id, a label, and optionally an icon, filled to fill it while its tab is active, content for the sheet and a height for it." },
       { name: "value", type: "string", description: "The active tab's id, when controlled." },
       { name: "defaultValue", type: "string", description: "The initial active tab's id, when uncontrolled. Defaults to the first item." },
       { name: "onValueChange", type: "(value: string) => void", description: "Called when another tab is selected." },
@@ -1011,13 +1014,13 @@ const post = {
       { name: "children", type: "ReactNode", description: "Optional custom sheet content (overrides the active item's content)." },
       { name: "hidden", type: "boolean", default: "false", description: "Slides the dock down out of view." },
       { name: "sheetHeight", type: "number | string", description: "Explicit height for the expanded sheet." },
-      { name: "className", type: "string", description: "A class added to the outer wrapper." },
+      NATIVE("HTMLAttributes<HTMLDivElement>"),
     ],
   },
   "scene-picker": {
     title: "Scene Picker",
     lead: "A scene library that expands out of one search capsule. Its search input stays mounted and changes in place, rather than entering as a separate bottom-up sheet.",
-    usage: `import { ScenePicker } from "glisse";\n\n<ScenePicker\n  items={[\n    { id: "scene", name: "Scene", type: "SPLAT" },\n    { id: "apata-fuente", name: "APATA FUENTE", type: "SPLAT" },\n  ]}\n  value={activeScene}\n  onSelect={(scene) => setActiveScene(scene.id)}\n  searchPlaceholder="Buscar escenas…"\n  triggerLabel="Buscar escenas…"\n  sectionLabel="Biblioteca de escenas"\n/>`,
+    usage: `import { ScenePicker } from "glisse";\n\n<ScenePicker\n  items={[\n    { id: "scene", name: "Scene", type: "SPLAT" },\n    { id: "fountain", name: "Apata Fountain", type: "SPLAT" },\n  ]}\n  value={activeScene}\n  onSelect={(scene) => setActiveScene(scene.id)}\n/>`,
     examples: [{ name: "scene-picker", scene: "sonoma", height: 520 }],
     props: [
       { name: "items", type: "ScenePickerItem[]", description: "Scenes with stable ids, names, and optional format labels or descriptions." },
@@ -1031,8 +1034,10 @@ const post = {
       { name: "searchPlaceholder", type: "string", default: `"Search scenes…"`, description: "The search field's placeholder and accessible name." },
       { name: "sectionLabel", type: "string", default: `"Scene library"`, description: "The heading above the scene list." },
       { name: "emptyMessage", type: "string", default: `"No scenes match your search."`, description: "What appears when the search has no matches." },
+      { name: "closeLabel", type: "string", default: `"Close search"`, description: "The accessible name of the button that closes the picker." },
+      { name: "clearLabel", type: "string", default: `"Clear search"`, description: "The accessible name of the button that empties the search." },
       { name: "footer", type: "ReactNode", description: "Optional content below the scene list, such as an upload action." },
-      { name: "className", type: "string", description: "A class added to the expanding picker panel." },
+      NATIVE("HTMLAttributes<HTMLDivElement>"),
     ],
   },
   "splat-performance-badge": {
@@ -1047,32 +1052,32 @@ const post = {
       { name: "onExpand", type: "() => void", description: "Adds a button that opens detailed performance information." },
       { name: "label", type: "string", default: `"Rendering performance"`, description: "The accessible name of the badge." },
       { name: "expandLabel", type: "string", default: `"Show performance details"`, description: "The expand button's accessible name." },
-      { name: "className", type: "string", description: "A class added to the badge." },
+      NATIVE("HTMLAttributes<HTMLDivElement>"),
     ],
   },
   "splat-viewer-toolbar": {
     title: "Splat Viewer Toolbar",
     lead: "A vertical glass dock with an expanding set of grouped viewer controls, each a Glisse button.",
-        usage: `import { useState } from "react";
-    import { Activity, Menu, Sun, X } from "lucide-react";
-    import { SplatViewerToolbar } from "glisse";
+    usage: `import { useState } from "react";
+import { Activity, Menu, Sun, X } from "lucide-react";
+import { SplatViewerToolbar } from "glisse";
 
-    export function ViewerTools() {
-      const [light, setLight] = useState(false);
-      const [showingPerformance, setShowingPerformance] = useState(false);
+export function ViewerTools() {
+  const [light, setLight] = useState(false);
+  const [showingPerformance, setShowingPerformance] = useState(false);
 
-      return (
-        <SplatViewerToolbar
-          openIcon={<Menu />}
-          closeIcon={<X />}
-          direction="up"
-          items={[
-            [{ id: "theme", label: "Change appearance", icon: <Sun />, pressed: light, onSelect: () => setLight((value) => !value) }],
-            [{ id: "performance", label: "Performance", icon: <Activity />, pressed: showingPerformance, onSelect: () => setShowingPerformance((value) => !value) }],
-          ]}
-        />
-      );
-    }`,
+  return (
+    <SplatViewerToolbar
+      openIcon={<Menu />}
+      closeIcon={<X />}
+      direction="up"
+      items={[
+        [{ id: "theme", label: "Change appearance", icon: <Sun />, pressed: light, onSelect: () => setLight((value) => !value) }],
+        [{ id: "performance", label: "Performance", icon: <Activity />, pressed: showingPerformance, onSelect: () => setShowingPerformance((value) => !value) }],
+      ]}
+    />
+  );
+}`,
     examples: [{ name: "splat-viewer-toolbar", scene: "sonoma", height: 420 }],
     props: [
       { name: "items", type: "SplatViewerToolbarSection[]", description: "Groups of controls. Each item has a stable id, accessible label, icon, onSelect handler, and optional title, pressed, disabled or destructive state. Empty sections are ignored." },

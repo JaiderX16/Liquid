@@ -519,7 +519,6 @@ function content(item: SegmentItem): ReactNode {
   );
 }
 
-
 /**
  * A row of choices with one selected, under a selection that lifts into a
  * lens while held: a tab bar's, over glass, or a segmented control's, a thumb
@@ -529,17 +528,7 @@ export const Segments: ForwardRefExoticComponent<SegmentsProps & RefAttributes<H
   HTMLDivElement,
   SegmentsProps
 >(function Segments(
-  {
-  kind,
-  items,
-  value: valueProp,
-  defaultValue = null,
-  onValueChange,
-  link: Link = "a",
-  className,
-  style,
-  ...props
-},
+  { kind, items, value: valueProp, defaultValue = null, onValueChange, link: Link = "a", className, style, ...props },
   forwardedRef,
 ) {
   const segmented = kind === "segmented";

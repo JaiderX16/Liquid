@@ -62,7 +62,7 @@ These rules are **always enforced**. Each links to a file with Incorrect/Correct
 ### Styling → [styling.md](./rules/styling.md)
 
 - **Don't size icons inside components.** Pass an SVG with `stroke="currentColor"`/`fill="currentColor"` through `icon`; Glisse sizes and colours it.
-- **Don't override heights.** Controls are 28 / 32 / 40 px through `size="sm" | "md" | "lg"`.
+- **Don't override heights.** Controls are 28 / 32 / 44 px through `size="sm" | "md" | "lg"`.
 - **Tint with `tint`, accent with `--lg-fill`.** No raw `background` on glass.
 - **Dark mode follows the system.** Force it with `data-theme="light"` or `data-theme="dark"` on any ancestor. No `dark:` overrides.
 

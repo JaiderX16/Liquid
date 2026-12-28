@@ -1,21 +1,27 @@
 import {
+  forwardRef,
   useEffect,
   useRef,
   useState,
   type CSSProperties,
+  type ForwardRefExoticComponent,
+  type HTMLAttributes,
   type MouseEvent,
-  type ReactElement,
   type ReactNode,
+  type RefAttributes,
 } from "react";
+
 import { Glass } from "./glass";
+import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
+import { prefersReducedMotion } from "./internal/spring";
 import { TabBar } from "./tab-bar";
 
 export interface MobileDockItem {
   id: string;
   label: string;
   icon?: ReactNode;
-  /** Fills the active icon (useful for solid glyphs like Home / Message). */
+  /** Fills its icon while its tab is active, as a solid glyph such as Home or Message is. */
   filled?: boolean;
   /** Content rendered inside the expandable sheet when this tab is active. */
   content?: ReactNode;
@@ -23,8 +29,9 @@ export interface MobileDockItem {
   height?: number | string;
 }
 
-export interface MobileDockProps {
+export interface MobileDockProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   items: MobileDockItem[];
+  /** The active tab's `id`. */
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -39,28 +46,25 @@ export interface MobileDockProps {
   hidden?: boolean;
   /** Expanded sheet height override. Defaults to the active item's height or `min(360px, 70vh)`. */
   sheetHeight?: number | string;
-  "aria-label"?: string;
-  className?: string;
-  style?: CSSProperties;
 }
 
 const EXPAND_MS = 400;
 
-function toCssSize(value: number | string | undefined): string | undefined {
-  if (value === undefined) return undefined;
-  return typeof value === "number" ? `${value}px` : value;
-}
+const toCssSize = (value: number | string): string => (typeof value === "number" ? `${value}px` : value);
 
 /**
  * A floating Liquid Glass bottom sheet powered by Glisse's `TabBar` dock.
  * The selection springs between tabs, follows drags, and lifts into a lens while held.
  */
-export function MobileDock({
+export const MobileDock: ForwardRefExoticComponent<MobileDockProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  MobileDockProps
+>(function MobileDock({
   items,
-  value: controlledValue,
+  value: valueProp,
   defaultValue,
   onValueChange,
-  expanded: controlledExpanded,
+  expanded: expandedProp,
   defaultExpanded = false,
   onExpandedChange,
   header,
@@ -69,30 +73,25 @@ export function MobileDock({
   sheetHeight,
   "aria-label": ariaLabel = "Navigation",
   className,
-  style,
-}: MobileDockProps): ReactElement {
-  const firstId = items[0]?.id ?? "";
-  const [ownValue, setOwnValue] = useState(defaultValue ?? firstId);
-  const [ownExpanded, setOwnExpanded] = useState(defaultExpanded);
+  ...props
+}, ref) {
+  const [value, setValue] = useControllable(valueProp, defaultValue ?? items[0]?.id ?? "", onValueChange);
+  const [expanded, setExpanded] = useControllable(expandedProp, defaultExpanded, onExpandedChange);
   const [contentReady, setContentReady] = useState(defaultExpanded);
   const clickedSelectedRef = useRef(false);
 
-  const activeId = controlledValue ?? ownValue;
-  const activeItem = items.find((item) => item.id === activeId) ?? items[0];
-  const sheetBody = children ?? activeItem?.content;
-  const isExpanded =
-    (controlledExpanded ?? ownExpanded) && sheetBody !== undefined && sheetBody !== null;
+  const activeItem = items.find((item) => item.id === value) ?? items[0];
+  const bodyOf = (item: MobileDockItem | undefined): ReactNode => children ?? item?.content;
+  const sheetBody = bodyOf(activeItem);
+  // With nothing to show there's no sheet to open.
+  const isExpanded = expanded && sheetBody != null;
 
   useEffect(() => {
     if (!isExpanded) {
       setContentReady(false);
       return;
     }
-    const reduced =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    if (prefersReducedMotion()) {
       setContentReady(true);
       return;
     }
@@ -100,63 +99,43 @@ export function MobileDock({
     return () => window.clearTimeout(timer);
   }, [isExpanded]);
 
-  const setExpanded = (next: boolean) => {
-    if (controlledExpanded === undefined) setOwnExpanded(next);
-    if (next !== isExpanded) onExpandedChange?.(next);
-  };
-
   const handleTabChange = (nextId: string) => {
-    const item = items.find((entry) => entry.id === nextId);
-    const hasContent =
-      (children ?? item?.content) !== undefined && (children ?? item?.content) !== null;
-
-    if (controlledValue === undefined) setOwnValue(nextId);
-    if (nextId !== activeItem?.id) onValueChange?.(nextId);
-
-    setExpanded(hasContent);
+    if (nextId !== value) setValue(nextId);
+    const open = bodyOf(items.find((item) => item.id === nextId)) != null;
+    if (open !== expanded) setExpanded(open);
   };
 
+  // A press on the tab that's open already shows and hides its sheet. Which
+  // that is is read on the way down, before the press selects another.
   const handleBarClickCapture = (event: MouseEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement | null;
-    const button = target?.closest<HTMLElement>("[role='radio'], [role='tab'], a, button");
-    clickedSelectedRef.current = Boolean(
-      button &&
-        (button.getAttribute("aria-checked") === "true" ||
-          button.getAttribute("data-selected") !== null),
-    );
+    const tab = (event.target as Element).closest(".lg-tab");
+    clickedSelectedRef.current = !!tab?.hasAttribute("data-selected");
   };
 
   const handleBarClick = () => {
     const wasSelected = clickedSelectedRef.current;
     clickedSelectedRef.current = false;
-    if (!wasSelected || !activeItem) return;
-    const hasContent =
-      (children ?? activeItem.content) !== undefined && (children ?? activeItem.content) !== null;
-    if (hasContent) setExpanded(!isExpanded);
+    if (wasSelected && sheetBody != null) setExpanded(!isExpanded);
   };
 
-  const resolvedHeight = isExpanded
-    ? toCssSize(sheetHeight ?? activeItem?.height) ?? "min(360px, 70vh)"
-    : undefined;
+  const height = isExpanded ? (sheetHeight ?? activeItem?.height) : undefined;
 
   return (
-    <div className={cx("lg-mobile-dock-wrap", hidden && "is-hidden", className)} style={style}>
+    <div ref={ref} className={cx("lg-mobile-dock-wrap", className)} data-hidden={hidden ? "" : undefined} {...props}>
       <Glass
-        className={cx("lg-mobile-dock", isExpanded && "is-expanded")}
-        style={
-          resolvedHeight
-            ? ({ "--lg-mobile-dock-height": resolvedHeight } as CSSProperties)
-            : undefined
-        }
+        className="lg-mobile-dock"
+        data-expanded={isExpanded ? "" : undefined}
+        style={height == null ? undefined : ({ "--lg-mobile-dock-height": toCssSize(height) } as CSSProperties)}
       >
         <div
-          className={cx("lg-mobile-dock-content", isExpanded && contentReady && "is-ready")}
+          className="lg-mobile-dock-content"
+          data-ready={isExpanded && contentReady ? "" : undefined}
           aria-hidden={!isExpanded}
           inert={!isExpanded}
         >
           {contentReady && (
             <>
-              {header && <div className="lg-mobile-dock-header">{header}</div>}
+              {header != null && <div className="lg-mobile-dock-header">{header}</div>}
               <div className="lg-mobile-dock-body">{sheetBody}</div>
             </>
           )}
@@ -173,7 +152,13 @@ export function MobileDock({
             items={items.map((item) => ({
               value: item.id,
               label: item.label,
-              icon: item.icon,
+              icon: item.filled ? (
+                <span className="lg-mobile-dock-icon" data-filled="">
+                  {item.icon}
+                </span>
+              ) : (
+                item.icon
+              ),
             }))}
             value={activeItem?.id ?? null}
             onValueChange={handleTabChange}
@@ -182,4 +167,4 @@ export function MobileDock({
       </Glass>
     </div>
   );
-}
+});

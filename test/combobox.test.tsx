@@ -190,16 +190,20 @@ test("the active option is lit by a plate that moves to it, as a menu's, and unl
   render(<Combobox aria-label="Fruit" items={items} />);
   fireEvent.change(field(), { target: { value: "a" } });
   const list = screen.getByRole("listbox");
-  expect(getComputedStyle(document.querySelector(".lg-combobox-card")!).borderRadius).toBe("26px");
-  expect(getComputedStyle(list).gap).toBe("6px");
-  expect(getComputedStyle(list).marginBlock).toBe("6px");
-  expect(getComputedStyle(list).borderRadius).toBe("20px");
+  // Its card is a menu's: options of one height, one padding, and corners concentric with them.
+  const card = getComputedStyle(document.querySelector(".lg-combobox-card")!);
+  expect(card.getPropertyValue("--lg-menu-item-size").trim()).toBe("44px");
+  expect(card.getPropertyValue("--lg-menu-pad").trim()).toBe("6px");
+  expect(card.borderRadius).toBe("calc(var(--lg-menu-item-size) / 2 + var(--lg-menu-pad))");
+  expect(getComputedStyle(list).gap).toBe("var(--lg-menu-pad)");
+  expect(getComputedStyle(list).marginBlock).toBe("var(--lg-menu-pad)");
+  expect(getComputedStyle(list).borderRadius).toBe("calc(var(--lg-menu-item-size) / 2)");
   expect(getComputedStyle(list).overflowY).toBe("auto");
-  expect(getComputedStyle(screen.getByRole("option", { name: "Apple" })).minHeight).toBe("44px");
-  expect(getComputedStyle(screen.getByRole("option", { name: "Apple" })).borderRadius).toBe("999px");
+  expect(getComputedStyle(screen.getByRole("option", { name: "Apple" })).minHeight).toBe("var(--lg-menu-item-size)");
+  expect(getComputedStyle(screen.getByRole("option", { name: "Apple" })).borderRadius).toBe("calc(var(--lg-menu-item-size) / 2)");
   const plate = screen.getByRole("listbox").querySelector<HTMLElement>(".lg-menu-plate")!;
   expect(plate.getAttribute("aria-hidden")).toBe("true");
-  expect(getComputedStyle(plate).borderRadius).toBe("999px");
+  expect(getComputedStyle(plate).borderRadius).toBe("calc(var(--lg-menu-item-size) / 2)");
   // The first lights up in place, on the first of what's listed.
   expect(active()).toBe("Apple");
   expect([plate.style.opacity, plate.style.transform, plate.style.height]).toEqual(["1", "translateY(6px)", "44px"]);

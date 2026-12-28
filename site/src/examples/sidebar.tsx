@@ -69,8 +69,8 @@ export default function Example() {
           <SidebarTrigger style={{ top: "calc(var(--lg-sidebar-inset, 0px) + 8px)" }} />
           <SearchField aria-label="Search" placeholder="Search" />
         </SidebarHeader>
-        {/* The header is 102px deep. */}
-        <ScrollArea bar={102}>
+        {/* The header is 128px deep. */}
+        <ScrollArea bar={128}>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupContent>
@@ -169,7 +169,7 @@ export default function Example() {
               [{ label: "More", icon: ellipsis }],
             ]}
           />
-          <ScrollArea bar={60}>
+          <ScrollArea bar={68}>
             <div className="demo-scroll">
               <div className="demo-hero" style={{ background: "linear-gradient(135deg, #ff375f, #bf5af2 55%, #5e5ce6)" }}>
                 <span>Made for You</span>

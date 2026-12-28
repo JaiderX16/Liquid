@@ -60,7 +60,7 @@ const PlusIcon = () => (
 
 ## Heights come from size
 
-`Button`, `Input`, `SearchField`, `Select`, `Stepper`, `SegmentedControl` and `Combobox` take `size="sm" | "md" | "lg"`: 28, 32 or 40 px. Inside a `Modal`, they take the modal's `size` unless they set their own. `Spinner`'s `size` is its width: 16, 20 or 32 px.
+`Button`, `Input`, `SearchField`, `Select`, `Stepper`, `SegmentedControl` and `Combobox` take `size="sm" | "md" | "lg"`: 28, 32 or 44 px. Inside a `Modal`, they take the modal's `size` unless they set their own. `Spinner`'s `size` is its width: 16, 20 or 32 px.
 
 **Incorrect:**
 

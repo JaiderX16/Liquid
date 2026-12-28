@@ -1,4 +1,14 @@
-import { useEffect, useRef, type CSSProperties, type FormEvent, type ReactElement, type ReactNode } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useRef,
+  type FormEvent,
+  type ForwardRefExoticComponent,
+  type HTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+  type RefAttributes,
+} from "react";
 
 import { Button } from "./button";
 import { Input } from "./input";
@@ -11,7 +21,7 @@ export interface ChatBotMobileMessage {
   content: ReactNode;
 }
 
-export interface ChatBotMobileProps {
+export interface ChatBotMobileProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onChange"> {
   /** Optional content above the conversation, such as a chat title. */
   header?: ReactNode;
   /** Messages to show in the conversation. */
@@ -32,10 +42,12 @@ export interface ChatBotMobileProps {
   placeholder?: string;
   /** What appears before the first message. */
   emptyMessage?: ReactNode;
-  /** A class added to the chat container. */
-  className?: string;
-  /** Inline styles for the chat container. */
-  style?: CSSProperties;
+  /** Names the conversation. */
+  conversationLabel?: string;
+  /** Names the button that sends the message. */
+  sendLabel?: string;
+  /** What's said for the typing indicator. */
+  typingLabel?: string;
 }
 
 function SendIcon(): ReactElement {
@@ -50,7 +62,10 @@ function SendIcon(): ReactElement {
  * A chat surface with a scrollable conversation and message composer.
  * It doesn't create a modal, sheet, trigger or other surrounding container.
  */
-export function ChatBotMobile({
+export const ChatBotMobile: ForwardRefExoticComponent<ChatBotMobileProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  ChatBotMobileProps
+>(function ChatBotMobile({
   header,
   messages = [],
   onSendMessage,
@@ -59,11 +74,14 @@ export function ChatBotMobile({
   defaultValue = "",
   onValueChange,
   disabled = false,
-  placeholder = "Escribe un mensaje...",
+  placeholder = "Write a message…",
   emptyMessage = "Start a conversation.",
+  conversationLabel = "Conversation",
+  sendLabel = "Send message",
+  typingLabel = "Assistant is typing",
   className,
-  style,
-}: ChatBotMobileProps): ReactElement {
+  ...props
+}, ref) {
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
   const messagesRef = useRef<HTMLDivElement>(null);
 
@@ -81,12 +99,12 @@ export function ChatBotMobile({
   };
 
   return (
-    <div className={cx("lg-chat-bot-mobile", className)} style={style}>
+    <div ref={ref} className={cx("lg-chat-bot-mobile", className)} {...props}>
       {header != null && <div className="lg-chat-bot-mobile-header">{header}</div>}
       <div
         className="lg-chat-bot-mobile-messages"
         role="log"
-        aria-label="Conversation"
+        aria-label={conversationLabel}
         aria-live="polite"
         tabIndex={0}
         ref={messagesRef}
@@ -102,7 +120,7 @@ export function ChatBotMobile({
             <span />
             <span />
             <span />
-            <span className="lg-chat-bot-mobile-sr-only">Assistant is typing</span>
+            <span className="lg-chat-bot-mobile-sr-only">{typingLabel}</span>
           </div>
         )}
       </div>
@@ -112,12 +130,12 @@ export function ChatBotMobile({
           autoComplete="off"
           disabled={disabled}
           placeholder={placeholder}
+          size="lg"
           value={value}
           onValueChange={setValue}
         />
         <Button
-          aria-label="Enviar mensaje"
-          className="lg-chat-bot-mobile-send"
+          aria-label={sendLabel}
           disabled={disabled || !value.trim()}
           icon={<SendIcon />}
           size="lg"
@@ -126,4 +144,4 @@ export function ChatBotMobile({
       </form>
     </div>
   );
-}
+});
