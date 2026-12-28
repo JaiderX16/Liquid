@@ -1395,5 +1395,7 @@ export function fitBackdropLens(glass: HTMLElement, options: LensOptions, sized:
     keep(backdrops, id, worn, BACKDROPS, shed);
   }
   wear(worn, glass);
-  glass.style.setProperty("--lg-filter", `url("#${worn.name}") var(--lg-finish, saturate(1.5))`);
+  const filter = `url("#${worn.name}") var(--lg-finish, saturate(1.5))`;
+  // Fitted after every render: set again as it is, all the glass holds would be restyled.
+  if (glass.style.getPropertyValue("--lg-filter") !== filter) glass.style.setProperty("--lg-filter", filter);
 }

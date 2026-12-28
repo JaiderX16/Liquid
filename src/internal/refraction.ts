@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 
+import { nextFrame, stir } from "./frames";
 import { useLayout } from "./layout";
 import {
   createLens,
@@ -285,6 +286,12 @@ function swapRim(element: HTMLElement, url: string): void {
   (picture.decode?.() ?? Promise.reject()).then(swap, swap);
 }
 
+// The rim of glass with no light and no edge line, as it is by default: one
+// clear pixel for all of it. Drawn as any other it would be a clear picture
+// the size of the glass, to draw, load and lay over it at each new size. It's
+// not left out: Chromium smooths the edge of a box otherwise with no picture.
+const CLEAR = `url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")`;
+
 // Sets the glass's --lg-rim for its size, corners and page, and marks it
 // data-rim, as its rim now draws its edge line. `moving` is glass whose size
 // is changing from frame to frame; `kept` is glass whose rim is only changing
@@ -298,13 +305,24 @@ function paintRim(element: HTMLElement, moving = false, kept = false): void {
   const shine = Number.isFinite(tuned) ? clamp(tuned, 0, 1) : 0.13;
   // A rim lit along it has its edge drawn outside it, by styles.css.
   const edge = style.getPropertyValue("--lg-rim-lit").trim() === "along" ? null : parseColour(palette, style.getPropertyValue("--lg-edge").trim() || "transparent");
+  if (!shine && !edge?.[3]) return setRim(element, CLEAR);
   const density = Math.min(devicePixelRatio || 1, 3);
   const url = (moving ? slicedRim : rimPicture)(shape, shine, edge, density);
   if (!url) return;
   if (kept && element.hasAttribute("data-rim") && !refractsBackdrop()) return swapRim(element, url);
+  setRim(element, `url("${url}")`);
+}
+
+function setRim(element: HTMLElement, rim: string): void {
   awaited.delete(element);
-  element.style.setProperty("--lg-rim", `url("${url}")`);
-  element.setAttribute("data-rim", "");
+  put(element, "--lg-rim", rim);
+  if (!element.hasAttribute("data-rim")) element.setAttribute("data-rim", "");
+}
+
+// Sets a property of the element's own unless it's that already: it's fitted
+// after every render, and set again it would have all it holds restyled.
+function put(element: HTMLElement, name: string, value: string): void {
+  if (element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value);
 }
 
 // Glass that had no shape when its rim was to be painted, in a dialog yet to
@@ -638,25 +656,25 @@ export function findBackdrop(element: HTMLElement): HTMLElement | null {
 // by the page's layout, which tells no one. Glass over marked content, or
 // that has left some, is asked each frame if it still is.
 const standing = new Set<() => void>();
-let asking = 0;
+let asking: (() => void) | undefined;
 
 function ask(): void {
   boxes = new Map();
   for (const still of [...standing]) still();
   boxes = null;
   // One asked may have stopped and begun again.
-  cancelAnimationFrame(asking);
-  asking = standing.size ? requestAnimationFrame(ask) : 0;
+  asking?.();
+  asking = standing.size ? nextFrame(ask) : undefined;
 }
 
 function onMoved(still: () => void): () => void {
   standing.add(still);
-  asking ||= requestAnimationFrame(ask);
+  stir();
+  asking ??= nextFrame(ask);
   return () => {
     standing.delete(still);
     if (standing.size) return;
-    cancelAnimationFrame(asking);
-    asking = 0;
+    asking = void asking?.();
   };
 }
 
@@ -745,11 +763,11 @@ export function onBackdropChange(found: () => void): () => void {
 // over each piece of content places them all (see lens.ts), so the bend
 // stays under every glass however it or the content moves.
 const followed = new Map<HTMLElement, Set<Lens>>();
-let following = 0;
+let following: (() => void) | undefined;
 
 function follow(): void {
   for (const lenses of followed.values()) lenses.values().next().value?.update();
-  following = followed.size ? requestAnimationFrame(follow) : 0;
+  following = followed.size ? nextFrame(follow) : undefined;
 }
 
 // Makes the glass a lens over the marked content behind it, as a thumb is
@@ -766,7 +784,8 @@ function bend(element: HTMLElement, source: HTMLElement): Fitting {
     let lenses = followed.get(source);
     if (!lenses) followed.set(source, (lenses = new Set()));
     lenses.add(made);
-    following ||= requestAnimationFrame(follow);
+    stir();
+    following ??= nextFrame(follow);
     return {
       setActive: made.setActive,
       update: made.update,
@@ -939,6 +958,7 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, selection = fa
       const now = [box.x, box.y, box.width, box.height, from.x, from.y, from.width, from.height];
       if (now.every((value, index) => value === stood[index])) return;
       stood = now;
+      stir();
       // Content it left that's no longer laid out isn't waited for: it's found again when it has a size.
       if (!source && !content.getClientRects().length) return void ((left = null), hold(null));
       if (standsWithin(box, content) !== !!source) find();
@@ -1223,10 +1243,10 @@ function fitSelection(element: HTMLElement, filtered: boolean): void {
   if (filtered && flat(element)) element.style.removeProperty("--lg-filter");
   else if (filtered) {
     wear(selection, element);
-    element.style.setProperty("--lg-filter", `url("#${name}")`);
+    put(element, "--lg-filter", `url("#${name}")`);
   }
-  element.style.setProperty("--lg-rim", rim);
-  element.style.setProperty("--lg-rim-bright", brightRim);
+  put(element, "--lg-rim", rim);
+  put(element, "--lg-rim-bright", brightRim);
 }
 
 // Rehearsals take turns, one control's at a time, so a page of controls

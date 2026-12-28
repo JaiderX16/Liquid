@@ -1117,3 +1117,24 @@ test.each([
   nextFrame();
   expect(filterOf(marked())?.querySelectorAll("feImage")).toHaveLength(3);
 });
+
+test("glass with no light and no edge line shares one clear pixel, at rest and as it's sized", () => {
+  browse(CHROME);
+  boxes = { glass: new DOMRect(40, 40, 200, 100) };
+  render(<Glass data-testid="glass" style={{ "--lg-rim-shine": "0", "--lg-edge": "rgba(0, 0, 0, 0)" } as React.CSSProperties} />);
+  const glass = screen.getByTestId("glass");
+  const rim = glass.style.getPropertyValue("--lg-rim");
+  // Not left out: the box's own edge is drawn differently with no picture.
+  expect(rim).toMatch(/^url\("data:image\/gif/);
+  expect(glass.hasAttribute("data-rim")).toBe(true);
+
+  const set = vi.spyOn(glass.style, "setProperty");
+  vi.mocked(HTMLCanvasElement.prototype.toDataURL).mockClear();
+  for (const width of [220, 240, 260]) {
+    boxes = { glass: new DOMRect(40, 40, width, 100) };
+    watched.filter(({ target }) => target === glass).forEach(({ told }) => told());
+    nextFrame();
+  }
+  expect(glass.style.getPropertyValue("--lg-rim")).toBe(rim);
+  expect(set.mock.calls.filter(([name]) => name === "--lg-rim")).toHaveLength(0);
+});
