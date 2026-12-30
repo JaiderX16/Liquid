@@ -161,6 +161,47 @@ const SYMBOLS = {
       <path d="M2.250 9h3M4.227 4.227l2.121 2.121" opacity="0.3" />
     </>
   ),
+  // A bubble with someone writing in it.
+  chat: (
+    <>
+      <path d="M5 3.250h8a2.500 2.500 0 0 1 2.500 2.500v4.500a2.500 2.500 0 0 1-2.500 2.500H8.750L5.500 15.250v-2.500H5a2.500 2.500 0 0 1-2.500-2.500v-4.500A2.500 2.500 0 0 1 5 3.250z" />
+      {dot(6.25, 8, 0.85)}
+      {dot(9, 8, 0.85)}
+      {dot(11.75, 8, 0.85)}
+    </>
+  ),
+  // A card with who posted it, and what they say.
+  post: (
+    <>
+      <path d={BOX} />
+      {dot(6, 7, 1.4)}
+      <path d="M9.250 7h3.250M5.250 11.250h7.500" />
+    </>
+  ),
+  // A phone, with a bar along its foot.
+  phone: (
+    <>
+      <path d="M6.250 2.250h5.500a1.750 1.750 0 0 1 1.750 1.750v10a1.750 1.750 0 0 1-1.750 1.750h-5.500A1.750 1.750 0 0 1 4.500 14V4a1.750 1.750 0 0 1 1.750-1.750z" />
+      <path d="M7.250 12.750h3.500" />
+    </>
+  ),
+  // Scenes, one over another.
+  layers: <path d="M9 2.750 15.500 6 9 9.250 2.500 6zM2.500 9 9 12.250 15.500 9M2.500 12 9 15.250 15.500 12" />,
+  gauge: (
+    <>
+      <path d="M4.400 13.600a6.500 6.500 0 1 1 9.200 0M9 9l2.750-2.750" />
+      {dot(9, 9, 1.2)}
+    </>
+  ),
+  // A bar on end, with its tools.
+  tools: (
+    <>
+      <path d="M9 2.250a3 3 0 0 1 3 3v7.500a3 3 0 0 1-6 0v-7.500a3 3 0 0 1 3-3z" />
+      {dot(9, 5.75)}
+      {dot(9, 9)}
+      {dot(9, 12.25)}
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type SymbolName = keyof typeof SYMBOLS;
@@ -203,4 +244,10 @@ export const SYMBOL_OF: Record<string, SymbolName> = {
   "/docs/components/select": "chevrons",
   "/docs/components/progress": "progress",
   "/docs/components/spinner": "spinner",
+  "/docs/components/chat-bot-mobile": "chat",
+  "/docs/components/post-card": "post",
+  "/docs/components/mobile-dock": "phone",
+  "/docs/components/scene-picker": "layers",
+  "/docs/components/splat-performance-badge": "gauge",
+  "/docs/components/splat-viewer-toolbar": "tools",
 };
