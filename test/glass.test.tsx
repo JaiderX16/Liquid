@@ -1138,3 +1138,26 @@ test("glass with no light and no edge line shares one clear pixel, at rest and a
   expect(glass.style.getPropertyValue("--lg-rim")).toBe(rim);
   expect(set.mock.calls.filter(([name]) => name === "--lg-rim")).toHaveLength(0);
 });
+
+test("takes marked content it comes to stand within only as it goes on shrinking, as a panel into a picture", () => {
+  browse(SAFARI);
+  boxes = { glass: new DOMRect(0, 0, 600, 500) };
+  render(
+    <div>
+      <p data-glisse-backdrop>Behind</p>
+      <Glass data-testid="glass" />
+    </div>,
+  );
+  const glass = screen.getByTestId("glass");
+  const shrink = (width: number, height: number) => {
+    boxes = { glass: new DOMRect(0, 0, width, height) };
+    watched.filter(({ target }) => target === glass).forEach(({ told }) => told());
+    nextFrame();
+  };
+  // Its first new size is still past the content, and so is the next.
+  shrink(560, 450);
+  shrink(480, 380);
+  expect(marked().style.filter).toBe("");
+  shrink(380, 280);
+  expect(marked().style.filter).not.toBe("");
+});
