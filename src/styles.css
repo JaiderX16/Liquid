@@ -2,6 +2,7 @@
   --lg-foreground: rgb(0 0 0 / 0.88);
   --lg-muted: rgb(60 60 67 / 0.6);
   --lg-glass: rgb(255 255 255 / 0.6);
+  --lg-panel-glass: rgb(255 255 255 / 0.6);
   --lg-sidebar-glass: rgb(227 226 225 / 0.6);
   --lg-glass-active: rgb(236 236 240 / 0.85);
   --lg-glass-clear: rgb(255 255 255 / 0.14);
@@ -26,7 +27,6 @@
   --lg-track: rgb(59 59 66 / 0.3);
   --lg-rail: rgb(0 0 0 / 0.1);
   --lg-within: rgb(0 0 0 / 0.06);
-  --lg-scene-picker-fill: rgb(0 0 0 / 0.06);
   --lg-within-active: rgb(0 0 0 / 0.11);
   --lg-dialog-action: rgb(0 0 0 / 0.1);
   --lg-dialog-action-active: rgb(0 0 0 / 0.17);
@@ -71,6 +71,7 @@
   --lg-vibrant-icon: 0.65;
   --lg-muted: rgb(235 235 245 / 0.6);
   --lg-glass: rgb(40 40 40 / 0.62);
+  --lg-panel-glass: rgb(76 76 80 / 0.58);
   --lg-sidebar-glass: rgb(19 19 19 / 0.62);
   --lg-glass-active: rgb(70 70 70 / 0.62);
   --lg-glass-clear: rgb(255 255 255 / 0.12);
@@ -95,7 +96,6 @@
   --lg-track: rgb(235 235 245 / 0.3);
   --lg-rail: rgb(255 255 255 / 0.1);
   --lg-within: rgb(255 255 255 / 0.09);
-  --lg-scene-picker-fill: rgb(0 0 0 / 0.24);
   --lg-within-active: rgb(255 255 255 / 0.17);
   --lg-dialog-action: rgb(255 255 255 / 0.15);
   --lg-dialog-action-active: rgb(255 255 255 / 0.24);
@@ -119,6 +119,7 @@
     --lg-vibrant-icon: 0.65;
     --lg-muted: rgb(235 235 245 / 0.6);
     --lg-glass: rgb(40 40 40 / 0.62);
+    --lg-panel-glass: rgb(76 76 80 / 0.58);
     --lg-sidebar-glass: rgb(19 19 19 / 0.62);
     --lg-glass-active: rgb(70 70 70 / 0.62);
     --lg-glass-clear: rgb(255 255 255 / 0.12);
@@ -143,7 +144,6 @@
     --lg-track: rgb(235 235 245 / 0.3);
     --lg-rail: rgb(255 255 255 / 0.1);
     --lg-within: rgb(255 255 255 / 0.09);
-    --lg-scene-picker-fill: rgb(0 0 0 / 0.24);
     --lg-within-active: rgb(255 255 255 / 0.17);
     --lg-dialog-action: rgb(255 255 255 / 0.15);
     --lg-dialog-action-active: rgb(255 255 255 / 0.24);
@@ -2181,6 +2181,32 @@ button.lg-sheet-handle::after {
 }
 
 /* Scene picker, and a splat viewer's badge and toolbar */
+
+/* A splat viewer's tools are of the field's glass (see Input), as a tab bar
+   and a toolbar's groups are: beside them it's the same material, in either
+   theme. A panel that holds text is as light, and covers more of what's
+   behind it, so that the text reads over a bright picture. */
+:is(.lg-splat-performance, .lg-splat-viewer-toolbar).lg-glass {
+  --lg-glass: var(--lg-field-glass);
+  --lg-saturate: var(--lg-field-saturate);
+  --lg-gain: var(--lg-field-gain);
+  --lg-rim-shine: var(--lg-field-shine);
+  --lg-rim-lit: along;
+}
+
+:is(.lg-splat-performance, .lg-splat-viewer-toolbar).lg-glass[data-rim] {
+  box-shadow:
+    inset 0 4px 10px var(--lg-field-inner),
+    0 0 0 0.5px var(--lg-field-outline),
+    1.5px 0 0 -0.5px var(--lg-field-shade),
+    -1.5px 0 0 -0.5px var(--lg-field-shade),
+    0 1px 3px var(--lg-drop);
+}
+
+:is(.lg-scene-picker-panel, .lg-mobile-dock).lg-glass {
+  --lg-glass: var(--lg-panel-glass);
+}
+
 .lg-scene-picker-panel.lg-glass {
   --lg-scene-picker-motion: 650ms cubic-bezier(0.4, 0, 0.2, 1);
   position: absolute;
@@ -2264,7 +2290,7 @@ button.lg-sheet-handle::after {
 
 .lg-scene-picker-panel[data-expanded] .lg-scene-picker-search .lg-scene-picker-search-control {
   padding-inline: 8px;
-  background: var(--lg-scene-picker-fill);
+  background: var(--lg-within);
 }
 
 .lg-scene-picker-search-control[role="button"] {
@@ -2421,7 +2447,7 @@ button.lg-sheet-handle::after {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--lg-scene-picker-fill);
+  background: var(--lg-within);
   color: var(--lg-foreground);
   font-size: 11px;
   font-weight: 700;
@@ -4864,7 +4890,6 @@ button.lg-sheet-handle::after {
   max-width: min(82%, 440px);
   padding: 6px 12px;
   border-radius: 18px 18px 18px 5px;
-  background: color-mix(in srgb, var(--lg-foreground) 9%, transparent);
   color: var(--lg-foreground);
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -4885,7 +4910,16 @@ button.lg-sheet-handle::after {
   gap: 10px;
   padding: 6px 12px;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--lg-foreground) 9%, transparent);
+}
+
+/* What the other one says is of the colour of the field under it. It isn't
+   frosted: a long conversation would have a backdrop to filter for each. */
+.lg-chat-bot-mobile-message:not([data-role="user"]) > .lg-chat-bot-mobile-bubble,
+.lg-chat-bot-mobile-typing {
+  background: var(--lg-field-glass);
+  box-shadow:
+    0 0 0 0.5px var(--lg-field-outline),
+    0 1px 3px var(--lg-drop);
 }
 
 .lg-chat-bot-mobile-typing > span:not(.lg-chat-bot-mobile-sr-only) {

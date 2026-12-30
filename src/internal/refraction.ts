@@ -989,9 +989,12 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, selection = fa
     // Glass that grows past its content, as a menu's card opened by a
     // picture's edge, or whose content shrinks from under it, lets go of it.
     // And glass put in its place only after it was laid out, as a card at the
-    // pointer, looks once more from there.
+    // pointer, looks once more from there. So does glass with nothing found
+    // behind it at each new size, as a panel shrinking into a picture may
+    // only come to stand within it at the last.
     const laid = element.getBoundingClientRect();
     let placed = false;
+    let spanned = `${element.offsetWidth} ${element.offsetHeight}`;
     let looking = 0;
     const grown = new ResizeObserver(() => {
       const box = element.getBoundingClientRect();
@@ -1007,8 +1010,11 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, selection = fa
         bare = true;
         paintRim(element);
       }
+      const size = `${element.offsetWidth} ${element.offsetHeight}`;
+      const resized = size !== spanned;
+      spanned = size;
       // Next frame: its new fitting watches its size too, which can't begin while sizes are being told.
-      if (moved || bare) {
+      if (moved || bare || (resized && !source && sized.size)) {
         cancelAnimationFrame(looking);
         looking = requestAnimationFrame(find);
       }

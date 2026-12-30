@@ -615,6 +615,22 @@ code {
     0 1px 3px var(--lg-drop);
 }
 /* Its list scrolls up under its header, 128px deep, and down under its footer, and softens there (see Sidebar): from above the footer, 52px deep, so what is under its text is at its softest. */
+/* The page that's open is told by the accent, on its row and its icon; the
+   others' icons are quiet, and the row under the pointer only a faint grey,
+   so that the two are never taken for each other. */
+.site > .lg-sidebar {
+  --lg-sidebar-icon: color-mix(in srgb, var(--fg) 62%, transparent);
+  --lg-sidebar-selection: color-mix(in srgb, var(--lg-fill) 17%, transparent);
+}
+.site > .lg-sidebar .lg-sidebar-menu-button {
+  --lg-highlight: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+.site > .lg-sidebar .lg-sidebar-menu-button[data-active] {
+  --lg-highlight: var(--lg-sidebar-selection);
+}
+.site > .lg-sidebar .lg-sidebar-menu-button[data-active] > svg {
+  color: var(--lg-fill);
+}
 .site-nav {
   --site-nav-bar: 128px;
   --site-nav-foot: 76px;
