@@ -126,7 +126,7 @@ export default function Example() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               rows={3}
-              style={{ width: "100%", boxSizing: "border-box", resize: "vertical", padding: 10, border: "1px solid rgb(255 255 255 / 0.2)", borderRadius: 14, background: "var(--lg-within)", color: "var(--lg-foreground)", font: "inherit" }}
+              style={{ width: "100%", boxSizing: "border-box", resize: "vertical", padding: 10, border: "1px solid var(--lg-separator)", borderRadius: 14, background: "var(--lg-within)", color: "var(--lg-foreground)", font: "inherit" }}
             />
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
               <Button size="sm" onClick={() => setEditing(false)}>Cancelar</Button>
@@ -142,7 +142,7 @@ export default function Example() {
           aria-label="Paisaje verde al atardecer desde un mirador"
           viewBox="0 0 800 450"
           preserveAspectRatio="xMidYMid slice"
-          style={{ display: "block", width: "100%", aspectRatio: "16 / 9", borderRadius: 20, border: "1px solid rgb(255 255 255 / 0.12)" }}
+          style={{ display: "block", width: "100%", aspectRatio: "16 / 9", borderRadius: 20 }}
         >
           <defs>
             <linearGradient id="post-sky" x2="0" y2="1">
@@ -165,7 +165,6 @@ export default function Example() {
         <Button
           size="sm"
           icon={<PinIcon />}
-          tint="var(--lg-fill)"
           aria-label="Ver Mirador del Valle en el mapa"
           style={{ marginTop: 12 }}
         >
