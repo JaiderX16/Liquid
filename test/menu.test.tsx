@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { expect, test, vi } from "vitest";
 
@@ -284,6 +284,19 @@ test("with no room to fall it rises from the trigger's foot, and falls as ever w
 
   rect.mockImplementation(() => new DOMRect(0, 100, 40, 40));
   render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Delete" }]} />);
+  open();
+  expect(document.querySelector<HTMLElement>(".lg-menu-card")!.dataset.side).toBe("bottom");
+  cleanup();
+
+  // In a list that scrolls, a card taller than the room above falls: what hangs past the foot can be scrolled to.
+  rect.mockImplementation(function (this: HTMLElement) {
+    return this.dataset.list === undefined ? new DOMRect(0, 90, 40, 40) : new DOMRect(0, 40, 200, 100);
+  });
+  render(
+    <div data-list="" style={{ overflowY: "auto" }}>
+      <Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Delete" }]} />
+    </div>,
+  );
   open();
   expect(document.querySelector<HTMLElement>(".lg-menu-card")!.dataset.side).toBe("bottom");
   height.mockRestore();

@@ -299,19 +299,21 @@ export const Menu: ForwardRefExoticComponent<MenuProps & RefAttributes<HTMLDivEl
     </div>
   );
 });
-/** Whether a card this tall, falling from the trigger, would pass the window's foot or be cut off by what it's in, with more room above. */
+/** Whether a card this tall, falling from the trigger, would pass the window's foot or be cut off by what it's in, with more room above. Inside what scrolls, a rise past its top could never be scrolled to, and a fall past its foot can. */
 function rises(trigger: HTMLElement, height: number): boolean {
   const at = trigger.getBoundingClientRect();
   let top = 0;
   let bottom = innerHeight;
+  let scrolls = false;
   for (let around = trigger.parentElement; around; around = around.parentElement) {
     const flow = getComputedStyle(around).overflowY;
     if (!flow || flow === "visible") continue;
+    scrolls ||= flow === "auto" || flow === "scroll";
     const rect = around.getBoundingClientRect();
     top = Math.max(top, rect.top);
     bottom = Math.min(bottom, rect.bottom);
   }
   const below = bottom - at.top - height;
   const above = at.bottom - height - top;
-  return below < 8 && above > below;
+  return below < 8 && above > below && !(scrolls && above < 0);
 }
