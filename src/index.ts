@@ -13,6 +13,7 @@ export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Combobox, type ComboboxItem, type ComboboxProps } from "./combobox";
 export { ContextMenu, type ContextMenuProps } from "./context-menu";
 export { Dialog, type DialogProps } from "./dialog";
+export { Dock, type DockItem, type DockProps } from "./dock";
 export { Glass, type GlassProps } from "./glass";
 export { Input, type InputProps } from "./input";
 export { Menu, type MenuEntry, type MenuItem, type MenuProps } from "./menu";

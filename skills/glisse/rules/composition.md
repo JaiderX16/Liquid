@@ -25,7 +25,7 @@ Glisse's controls leave out the DOM `onChange` and call a handler with the new v
 
 | Handler | Components |
 | --- | --- |
-| `onValueChange(value)` | `Slider`, `Stepper` (number); `Input`, `SearchField`, `SegmentedControl`, `TabBar`, `Select`, `RadioGroup`, `Sidebar` (string); `Combobox` (string or `null`) |
+| `onValueChange(value)` | `Slider`, `Stepper` (number); `Input`, `SearchField`, `SegmentedControl`, `TabBar`, `Dock`, `Select`, `RadioGroup`, `Sidebar` (string); `Combobox` (string or `null`) |
 | `onCheckedChange(checked)` | `Switch`, `Checkbox` |
 | `onOpenChange(open)` | `Sheet`, `Dialog`, `Modal`, `ContextMenu`, `SidebarProvider` |
 | `onInputValueChange(text)` | `Combobox` (what's typed) |
@@ -76,6 +76,7 @@ Most components take their options as data.
 | --- | --- |
 | `SegmentedControl` | `{ value, label }[]` |
 | `TabBar` | `{ value, label, icon?, href? }[]` |
+| `Dock` | `{ value, label, icon?, href?, badge? }[]` |
 | `Select`, `RadioGroup` | `{ value, label, disabled? }[]` |
 | `Combobox` | `{ value, label?, disabled? }[]` |
 | `Menu`, `ContextMenu` | `({ label, icon?, onSelect?, destructive?, disabled? } \| "separator")[]` |

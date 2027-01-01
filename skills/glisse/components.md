@@ -11,7 +11,7 @@ Shared conventions:
 
 ## Contents
 
-Surfaces: [Glass](#glass) · Actions: [Button](#button), [Menu](#menu), [ContextMenu](#contextmenu) · Choices: [Switch](#switch), [Checkbox](#checkbox), [SegmentedControl](#segmentedcontrol), [RadioGroup](#radiogroup), [Select](#select), [Combobox](#combobox) · Numbers: [Slider](#slider), [Stepper](#stepper) · Text: [Input](#input), [SearchField](#searchfield) · Navigation: [TabBar](#tabbar), [Sidebar](#sidebar), [Toolbar](#toolbar), [ScrollArea](#scrollarea) · Overlays: [Dialog](#dialog), [Modal](#modal), [Sheet](#sheet) · Status: [Progress](#progress), [Spinner](#spinner) · Ready-made: [ChatBotMobile](#chatbotmobile), [MobileDock](#mobiledock), [ScenePicker](#scenepicker), [SplatPerformanceBadge](#splatperformancebadge), [SplatViewerToolbar](#splatviewertoolbar)
+Surfaces: [Glass](#glass) · Actions: [Button](#button), [Menu](#menu), [ContextMenu](#contextmenu) · Choices: [Switch](#switch), [Checkbox](#checkbox), [SegmentedControl](#segmentedcontrol), [RadioGroup](#radiogroup), [Select](#select), [Combobox](#combobox) · Numbers: [Slider](#slider), [Stepper](#stepper) · Text: [Input](#input), [SearchField](#searchfield) · Navigation: [TabBar](#tabbar), [Dock](#dock), [Sidebar](#sidebar), [Toolbar](#toolbar), [ScrollArea](#scrollarea) · Overlays: [Dialog](#dialog), [Modal](#modal), [Sheet](#sheet) · Status: [Progress](#progress), [Spinner](#spinner) · Ready-made: [ChatBotMobile](#chatbotmobile), [MobileDock](#mobiledock), [ScenePicker](#scenepicker), [SplatPerformanceBadge](#splatperformancebadge), [SplatViewerToolbar](#splatviewertoolbar)
 
 ---
 
@@ -222,6 +222,32 @@ A row of tabs on glass whose selection lifts into a lens while held. Slug: `tab-
 | `value` / `defaultValue` | `string \| null` | | |
 | `onValueChange` | `(value: string) => void` | | |
 | `link` | `ElementType` | `"a"` | The component for tabs with an `href`, such as a router's `Link`. |
+
+## Dock
+
+An app's tab bar where a phone has it: fixed over the foot of the page, clear of the home indicator. Slug: `dock`. Element: `div` around a `TabBar`, which takes `aria-label`.
+
+```tsx
+<Dock
+  aria-label="Main"
+  value={current}
+  link={Link}
+  items={[
+    { value: "home", label: "Home", icon: <HomeIcon />, href: "/" },
+    { value: "inbox", label: "Inbox", icon: <InboxIcon />, href: "/inbox", badge: "3 unread" },
+  ]}
+/>
+```
+
+| Prop | Type | Default | |
+| --- | --- | --- | --- |
+| `items` | `{ value: string; label: ReactNode; icon?: ReactNode; href?: string; badge?: string }[]` | | `TabBar`'s, and `badge`: a dot on the icon, read out after the label. Leave it out for no dot. |
+| `value` / `defaultValue` / `onValueChange` / `link` | | | As `TabBar`'s. |
+
+- Its tabs are 76px wide and share what there is where that doesn't fit: five fit a 320px page. Keep labels to one short word.
+- Give what scrolls behind it `padding-bottom: var(--lg-dock-room)`, so its end isn't left under the dock. The room takes in the home indicator's, which needs `viewport-fit=cover` in the page's viewport `meta`.
+- Render it only where there's no `Sidebar`: below 1024px, say.
+- A tab that opens a panel over the bar is `MobileDock`'s.
 
 ## Menu
 

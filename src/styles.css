@@ -4704,6 +4704,95 @@ button.lg-sheet-handle::after {
   }
 }
 
+/* Dock */
+
+/* What to leave clear under a page that scrolls behind a dock: its 60px, and
+   12px either side of it. */
+:where(:root) {
+  --lg-dock-room: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Over the page, and under a sidebar's drawer. Only the bar takes presses:
+   the page beside it keeps its own. */
+.lg-dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  padding-inline: 8px;
+  pointer-events: none;
+}
+
+/* The bar is as wide as its tabs at 76px each, or as the page lets it be, and
+   they share that. Its width is never theirs: the bar writes their width on
+   itself once it has measured it, and would keep it as the page narrows. */
+.lg-dock > .lg-tab-bar {
+  flex: 0 1 calc(var(--lg-tabs) * 76px + 2 * var(--lg-tab-inset));
+  box-sizing: border-box;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.lg-dock .lg-tab-labels:not(.lg-tab-lensed) {
+  flex: 1;
+  min-width: 0;
+}
+
+.lg-dock .lg-tab {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.lg-dock :is(.lg-tab, .lg-tab-copy) {
+  white-space: nowrap;
+}
+
+.lg-dock-icon {
+  position: relative;
+  display: flex;
+}
+
+.lg-dock-icon > svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* The dot sits in a gap cut out of the icon, so it stands clear of it on any
+   glass, whatever is behind. */
+.lg-dock-icon[data-badge] > svg {
+  -webkit-mask: radial-gradient(circle at calc(100% - 3px) 5px, transparent 5px, #000 5.5px);
+  mask: radial-gradient(circle at calc(100% - 3px) 5px, transparent 5px, #000 5.5px);
+}
+
+.lg-dock-icon[data-badge]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lg-destructive);
+}
+
+.lg-dock-badge {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .lg-dock-icon[data-badge]::after {
+    forced-color-adjust: none;
+  }
+}
+
 /* Mobile dock */
 
 /* A tab bar in a capsule of glass over the page's foot, which grows into a
