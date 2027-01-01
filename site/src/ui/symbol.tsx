@@ -78,6 +78,15 @@ const SYMBOLS = {
       <path d="M5.750 11.500h6.500" />
     </>
   ),
+  // Three tabs over the foot of a page.
+  tabs: (
+    <>
+      <path d={BOX} />
+      {dot(6, 11.5)}
+      {dot(9, 11.5)}
+      {dot(12, 11.5)}
+    </>
+  ),
   ellipsis: (
     <>
       <path d={RING} />
@@ -227,6 +236,7 @@ export const SYMBOL_OF: Record<string, SymbolName> = {
   "/docs/components/slider": "sliders",
   "/docs/components/segmented-control": "thirds",
   "/docs/components/tab-bar": "dock",
+  "/docs/components/dock": "tabs",
   "/docs/components/menu": "ellipsis",
   "/docs/components/context-menu": "pointer",
   "/docs/components/sheet": "bottom",

@@ -42,10 +42,10 @@ These rules are **always enforced**. Each links to a file with Incorrect/Correct
 
 ### State & events → [composition.md](./rules/composition.md)
 
-- **There is no `onChange`.** Controls use `onValueChange` (`Slider`, `Input`, `SearchField`, `SegmentedControl`, `TabBar`, `Select`, `RadioGroup`, `Stepper`, `Combobox`, `Sidebar`), `onCheckedChange` (`Switch`, `Checkbox`) and `onOpenChange` (`Sheet`, `Dialog`, `Modal`, `ContextMenu`, `SidebarProvider`). Each receives the new value, not an event.
+- **There is no `onChange`.** Controls use `onValueChange` (`Slider`, `Input`, `SearchField`, `SegmentedControl`, `TabBar`, `Dock`, `Select`, `RadioGroup`, `Stepper`, `Combobox`, `Sidebar`), `onCheckedChange` (`Switch`, `Checkbox`) and `onOpenChange` (`Sheet`, `Dialog`, `Modal`, `ContextMenu`, `SidebarProvider`). Each receives the new value, not an event.
 - **Controlled is `value` + `onValueChange`; uncontrolled is `defaultValue`.** Same for `checked`/`defaultChecked` and `open`/`defaultOpen`. Don't pass `value` without the handler.
 - **`Progress` runs from 0 to `max`, and `max` defaults to 1.** `value={0.4}` is 40%. For a percentage, pass `max={100}`. Leave `value` out for indeterminate.
-- **Use router links through the component's own hook.** `TabBar`: items with `href` plus `link={Link}`. `SidebarMenuButton`: `render={<Link href="…" />}`. `Toolbar` items: `href`.
+- **Use router links through the component's own hook.** `TabBar`, `Dock`: items with `href` plus `link={Link}`. `SidebarMenuButton`: `render={<Link href="…" />}`. `Toolbar` items: `href`.
 
 ### Composition → [composition.md](./rules/composition.md)
 
@@ -119,7 +119,7 @@ These rules are **always enforced**. Each links to a file with Incorrect/Correct
 | One of many, compact | `Select` (native list), `Combobox` (type to filter) |
 | A number | `Slider` (continuous), `Stepper` (counts) |
 | Text | `Input` (`icon`, `trailing`, `clearable`), `SearchField` |
-| App navigation, bottom | `TabBar` |
+| App navigation, bottom | `Dock` (fixed over the page's foot), `TabBar` (anywhere) |
 | App navigation, side | `Sidebar` and its parts |
 | Window bar with buttons and a title | `Toolbar` + `ToolbarTitle` |
 | Actions behind a "…" button | `Menu` |
@@ -146,7 +146,7 @@ Asked to turn an interface that already exists into Liquid Glass ("make my app l
 | Input, Textarea-less text fields, search boxes | `Input`, `SearchField` |
 | Select, Dropdown (choose one) | `Select`, or `Combobox` when it filters as you type |
 | Switch, Toggle | `Switch`; Checkbox → `Checkbox`; RadioGroup → `RadioGroup` |
-| Tabs, ToggleGroup | `SegmentedControl`; bottom navigation → `TabBar` |
+| Tabs, ToggleGroup | `SegmentedControl`; bottom navigation → `Dock` |
 | DropdownMenu | `Menu`; right-click menus → `ContextMenu` |
 | AlertDialog | `Dialog`; Dialog with a form → `Modal`; Drawer / bottom Sheet → `Sheet` |
 | Sidebar, side navigation | `Sidebar` and its parts, inside `SidebarProvider` |

@@ -229,7 +229,7 @@ function Backdrops() {
 
 const TOKENS: [string, string][] = [
   ["--lg-glass", "The glass's tint."],
-  ["--lg-blur", "How far glass frosts its backdrop, in px."],
+  ["--lg-blur", "How far glass frosts its backdrop, in px. 2 by default, as iOS's bars are."],
   ["--lg-glass-bend", "How far the rim bends, as a share of the bevel's width. Below 0 it bends the other way, squeezing the picture at the rim as a magnifying glass does."],
   ["--lg-glass-depth", "Over a picture, the bevel's width as a share of half the glass's shorter side. At 1 the glass is a dome: a lens. Glass only; the controls' lenses are tuned."],
   ["--lg-glass-dispersion", "How far the rim splits colours. 0 turns it off."],
@@ -439,6 +439,26 @@ const COMPONENTS: Record<string, Doc> = {
       { name: "link", type: "ElementType", default: `"a"`, description: "The component for tabs with an href, such as a router's Link." },
       NATIVE("HTMLAttributes<HTMLDivElement>"),
     ],
+  },
+  dock: {
+    title: "Dock",
+    lead: "An app's tab bar where a phone has it: fixed over the foot of the page, clear of the home indicator.",
+    usage: `import { Dock } from "glisse";\n\n<Dock\n  aria-label="Main"\n  items={[\n    { value: "home", label: "Home", icon: <HomeIcon />, href: "/" },\n    { value: "inbox", label: "Inbox", icon: <InboxIcon />, href: "/inbox", badge: "3 unread" },\n  ]}\n  value="home"\n/>`,
+    examples: [{ name: "dock", scene: "ventura", without: ["sonoma", "ipad", "sky"] }],
+    props: [
+      { name: "items", type: "DockItem[]", description: "The tabs: a value, a label, and optionally an icon, an href and a badge. A badge is a dot on the icon, and what it says is read out after the label." },
+      { name: "value", type: "string | null", description: "The selected tab, when controlled." },
+      { name: "defaultValue", type: "string | null", description: "The tab selected at first, when uncontrolled." },
+      { name: "onValueChange", type: "(value: string) => void", description: "Called when a tab is chosen." },
+      { name: "link", type: "ElementType", default: `"a"`, description: "The component for tabs with an href, such as a router's Link." },
+      NATIVE("HTMLAttributes<HTMLDivElement>"),
+    ],
+    notes: (
+      <p>
+        Give what scrolls behind it <code>padding-bottom: var(--lg-dock-room)</code>, so its end isn't left under the dock. Its tabs share the page's
+        width where 76px each don't fit, so five fit a page 320px wide.
+      </p>
+    ),
   },
   menu: {
     title: "Menu",
