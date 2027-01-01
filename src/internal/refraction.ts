@@ -19,9 +19,8 @@ import {
   type Shape,
 } from "./lens";
 import { createDrawnLens, drawsLens } from "./drawn";
-import { keep, recall, shed, wear, type Worn } from "./recent";
+import { keep, recall } from "./recent";
 import { createOpticLens, drawsWhole } from "./optics";
-import { container, svg } from "./svg";
 
 // Glass bends what's behind it as light does through a rounded bezel (see
 // lens.ts): straight in from its rim, most at the very edge, through a band
@@ -878,7 +877,7 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, selection = fa
   useLayout(() => {
     const element = ref.current;
     if (!element) return;
-    if (selection) fitSelection(element, bendsBackdrop && refractsBackdrop());
+    if (selection) fitSelection(element);
     else {
       element.toggleAttribute("data-within", !!glassUnder(element));
       paintRim(element);
@@ -889,9 +888,9 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, selection = fa
     const element = ref.current;
     if (!element) return;
     if (selection) {
-      const stop = refractSelection(element, bendsBackdrop);
+      const stop = refractSelection(element);
       // Fitted again after each render, as plain glass is: its corners may have been given another shape.
-      refit.current = () => fitSelection(element, bendsBackdrop && refractsBackdrop());
+      refit.current = () => fitSelection(element);
       return () => {
         refit.current = null;
         stop();
@@ -1047,39 +1046,20 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, selection = fa
   useEffect(() => refit.current?.());
 }
 
-// A segmented control's lifted lens, on a light page, bends the track and the
-// page behind it where the browser can: by Snell's law through a squircle rim
-// (https://kube.io/blog/liquid-glass-css-svg/), pushed outwards, split into
-// red, green and blue. Both its and the tab bar's lifted lenses take iOS's
-// brighter rim from here; the tab bar bends its backdrop with the same lens
-// as its labels (see segments.tsx).
+// A tab bar's lifted lens and a segmented control's take their rims from here,
+// iOS's brighter one on a light page. They bend what's behind them with the
+// same lens as their labels (see segments.tsx).
 
-const SELECTION_PROPERTIES = ["--lg-filter", "--lg-rim", "--lg-rim-bright"];
+const SELECTION_PROPERTIES = ["--lg-rim", "--lg-rim-bright"];
 
-/**
- * Keeps a lifted selection's rims, and with `bendsBackdrop` its bend of what's
- * behind it, fitted to it as it grows. Returns a function that stops.
- */
-export function refractSelection(element: HTMLElement, bendsBackdrop: boolean): () => void {
-  const properties = bendsBackdrop ? SELECTION_PROPERTIES : SELECTION_PROPERTIES.filter((name) => name !== "--lg-filter");
-  const fit = () => fitSelection(element, bendsBackdrop && refractsBackdrop());
+/** Keeps a lifted selection's rims fitted to it as it grows. Returns a function that stops. */
+export function refractSelection(element: HTMLElement): () => void {
+  const fit = () => fitSelection(element);
   // Its rims are fitted as it's first laid out, as plain glass's is painted: it isn't seen without them.
-  const fitting = refitting(element, fit, properties, () => element.style.getPropertyValue("--lg-rim") || fit());
-  if (!bendsBackdrop) return fitting.stop;
-  // Turned flat, or back, it's fitted again: what it bends with is taken from it, or given back.
-  let level = flat(element);
-  const stopWatching = onBackdropChange(() => {
-    if (level === flat(element)) return;
-    level = !level;
-    fitting.refit();
-  });
-  return () => {
-    stopWatching();
-    fitting.stop();
-  };
+  return refitting(element, fit, SELECTION_PROPERTIES, () => element.style.getPropertyValue("--lg-rim") || fit()).stop;
 }
 
-interface Selection extends Worn {
+interface Selection {
   rim: string;
   /** The brighter rim, for a light page. */
   brightRim: string;
@@ -1087,21 +1067,6 @@ interface Selection extends Worn {
 
 const selections = new Map<string, Selection>();
 const SELECTIONS = 32;
-let drawn = 0;
-
-function profile(bezel: number, thickness: number): { samples: Float32Array; maximum: number } {
-  const samples = new Float32Array(128);
-  let maximum = 0;
-  for (let i = 0; i < samples.length; i++) {
-    const t = Math.max(0.001, i / (samples.length - 1));
-    const surface = (1 - (1 - t) ** 4) ** 0.25;
-    const incident = Math.atan((1 - t) ** 3 / surface ** 3);
-    const refracted = Math.asin(Math.sin(incident) / 1.5);
-    samples[i] = Math.tan(incident - refracted) * (thickness + surface * bezel);
-    maximum = Math.max(maximum, samples[i]!);
-  }
-  return { samples, maximum };
-}
 
 // Where the light on a lifted lens's rim peaks for each of red, green and
 // blue, in px from its edge: on a dark page, and on a light one. By `LIT` px
@@ -1110,17 +1075,13 @@ const BANDS = [0.18, 0.42, 0.66];
 const WIDE = [0.4, 0.5, 0.6];
 const LIT = 4;
 
-function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
+function selectionRims({ width, height, radius, exponent = 2 }: Shape): Selection {
   const density = Math.min(devicePixelRatio || 1, 2);
-  const bezel = clamp(Math.min(width, height) * 0.12, 4, 10);
-  const thickness = clamp(Math.min(width, height) * 0.2, 8, 24);
-  const { samples, maximum } = profile(bezel, thickness);
 
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(width * density);
   canvas.height = Math.ceil(height * density);
   const context = canvas.getContext("2d", { willReadFrequently: true })!;
-  const field = context.createImageData(canvas.width, canvas.height);
   const shine = context.createImageData(canvas.width, canvas.height);
   const bright = context.createImageData(canvas.width, canvas.height);
   const at: Edge = { distance: 0, x: 0, y: 0 };
@@ -1139,23 +1100,9 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
       const nx = at.x * Math.sign(px);
       const ny = at.y * Math.sign(py);
 
-      let shift = 0;
-      if (distance >= 0 && distance < bezel) {
-        const sample = (distance / bezel) * (samples.length - 1);
-        const lower = Math.floor(sample);
-        const a = samples[lower]!;
-        const b = samples[Math.min(lower + 1, samples.length - 1)]!;
-        shift = a + (b - a) * (sample - lower);
-      }
-
-      const i = (y * columns + x) * 4;
-      field.data[i] = Math.round(127.5 + ((nx * shift) / maximum) * 127.5);
-      field.data[i + 1] = Math.round(127.5 + ((ny * shift) / maximum) * 127.5);
-      field.data[i + 2] = 128;
-      field.data[i + 3] = 255;
       // Further in than any light reaches.
       if (distance > LIT) continue;
-
+      const i = (y * columns + x) * 4;
       const light = -(nx + ny) * Math.SQRT1_2;
       const glint = Math.max(light, 0) ** 3;
       const reflected = Math.max(-light, 0) ** 3;
@@ -1184,73 +1131,23 @@ function selectionMaps({ width, height, radius, exponent = 2 }: Shape) {
     }
   }
 
-  context.putImageData(field, 0, 0);
-  const displacement = canvas.toDataURL();
   context.putImageData(shine, 0, 0);
-  const highlight = canvas.toDataURL();
+  const rim = `url("${canvas.toDataURL()}")`;
   context.putImageData(bright, 0, 0);
-  const brightHighlight = canvas.toDataURL();
-  return { displacement, highlight, brightHighlight, scale: maximum * 2 };
+  return { rim, brightRim: `url("${canvas.toDataURL()}")` };
 }
 
-// The filter only bends the rim. The rim highlight is applied in CSS, which
-// Chromium positions correctly when it repaints part of the glass.
 function selectionLens(shape: Shape): Selection {
-  const { width, height } = shape;
-  const key = [width, height, shape.radius, shape.exponent ?? 2].join("-");
-  const cached = recall(selections, key);
-  if (cached) return cached;
-
-  const { displacement, highlight, brightHighlight, scale } = selectionMaps(shape);
-  const id = `glisse-selection-${drawn++}`;
-  const box = { x: 0, y: 0, width, height };
-  const filter = svg("filter", {
-    id,
-    ...box,
-    filterUnits: "userSpaceOnUse",
-    primitiveUnits: "userSpaceOnUse",
-    "color-interpolation-filters": "sRGB",
-  });
-  filter.append(svg("feImage", { href: displacement, ...box, preserveAspectRatio: "none", result: "field" }));
-  const channels = [
-    ["r", 1.035, "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"],
-    ["g", 1, "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0"],
-    ["b", 0.965, "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"],
-  ] as const;
-  for (const [name, factor, values] of channels) {
-    filter.append(
-      svg("feDisplacementMap", {
-        in: "SourceGraphic",
-        in2: "field",
-        scale: scale * factor,
-        xChannelSelector: "R",
-        yChannelSelector: "G",
-        result: `${name}-ray`,
-      }),
-      svg("feColorMatrix", { in: `${name}-ray`, type: "matrix", values, result: name }),
-    );
-  }
-  filter.append(
-    svg("feComposite", { in: "r", in2: "g", operator: "arithmetic", k2: 1, k3: 1, result: "rg" }),
-    svg("feComposite", { in: "rg", in2: "b", operator: "arithmetic", k2: 1, k3: 1 }),
-  );
-  container().append(filter);
-
-  const result = { name: id, filter, by: new Set<WeakRef<HTMLElement>>(), rim: `url("${highlight}")`, brightRim: `url("${brightHighlight}")` };
-  keep(selections, key, result, SELECTIONS, shed);
-  return result;
+  const key = [shape.width, shape.height, shape.radius, shape.exponent ?? 2].join("-");
+  let rims = recall(selections, key);
+  if (!rims) keep(selections, key, (rims = selectionRims(shape)), SELECTIONS);
+  return rims;
 }
 
-function fitSelection(element: HTMLElement, filtered: boolean): void {
+function fitSelection(element: HTMLElement): void {
   const shape = shapeOf(element);
   if (!shape) return;
-  const selection = selectionLens(shape);
-  const { name, rim, brightRim } = selection;
-  if (filtered && flat(element)) element.style.removeProperty("--lg-filter");
-  else if (filtered) {
-    wear(selection, element);
-    put(element, "--lg-filter", `url("#${name}")`);
-  }
+  const { rim, brightRim } = selectionLens(shape);
   put(element, "--lg-rim", rim);
   put(element, "--lg-rim-bright", brightRim);
 }
