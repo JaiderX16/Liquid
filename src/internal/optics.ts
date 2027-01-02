@@ -61,6 +61,9 @@ uniform vec4 boxes[4];
 uniform float rounds[4];
 uniform float curves[4];
 uniform vec4 paints[4];
+uniform int drops;
+uniform vec4 pools[4];
+uniform vec2 melts[4];
 in vec2 st;
 out vec4 colour;
 
@@ -123,16 +126,44 @@ vec4 seen(vec2 point, float level) {
   return shown;
 }
 
+// How far outside the glass's drops a point is, each a rounded box, run into
+// those before it as far as it melts: a smooth minimum of their distances.
+// Each of melts is how far that is, then how round the drop's corners are.
+float melted(vec2 point) {
+  float away = 1e5;
+  for (int i = 0; i < 4; i++) {
+    if (i >= drops) break;
+    float r = melts[i].y;
+    float next = outside(abs(point - pools[i].xy) - pools[i].zw + r, r, 2.0);
+    float k = max(melts[i].x, 0.001);
+    float h = clamp(0.5 + 0.5 * (next - away) / k, 0.0, 1.0);
+    away = mix(next, away, h) - k * h * (1.0 - h);
+  }
+  return away;
+}
+
 void main() {
   vec2 point = st * size;
   vec2 from = point - size * 0.5;
-  float edge = outside(abs(from) - size * 0.5 + radius, radius, curve);
+  float edge = drops > 0 ? melted(point) : outside(abs(from) - size * 0.5 + radius, radius, curve);
+  // Past the rim there's nothing to draw, which between drops is much of the box.
+  if (edge >= 0.5) {
+    colour = vec4(0.0);
+    return;
+  }
 
   // The way in from the rim, turned smoothly round each corner.
   vec2 round = abs(from) - size * 0.5 + turn;
   vec2 out_ = round.x > 0.0 && round.y > 0.0
     ? sign(from) * (curve == 2.0 ? normalize(round) : facing(round, curve))
     : round.x > round.y ? vec2(sign(from.x), 0.0) : vec2(0.0, sign(from.y));
+  // Further in than the bevel and the rim's glow, nothing is bent or lit, and no way is asked for.
+  if (drops > 0 && -edge < max(depth, light.z)) {
+    vec2 slope = vec2(melted(point + vec2(1.0, 0.0)) - melted(point - vec2(1.0, 0.0)),
+                      melted(point + vec2(0.0, 1.0)) - melted(point - vec2(0.0, 1.0)));
+    float steep = length(slope);
+    out_ = steep > 1e-4 ? slope / steep : vec2(0.0);
+  }
 
   float x = clamp(-edge / max(depth, 0.001), 0.0, 1.0);
   float pull = bend * (1.0 - sqrt((2.0 - x) * x));
@@ -205,6 +236,9 @@ const UNIFORMS = [
   "rounds",
   "curves",
   "paints",
+  "drops",
+  "pools",
+  "melts",
 ] as const;
 
 interface Stage {
@@ -567,6 +601,20 @@ export function bevel(style: CSSStyleDeclaration, shape: Shape, options: LensOpt
   return Number.isFinite(share) ? (Math.max(0, Math.min(1, share)) * Math.min(shape.width, shape.height)) / 2 : depthOf(shape, options);
 }
 
+/** One of the pieces a glass is made of. */
+export interface Drop {
+  /** What stands where it is, read every frame. */
+  element: HTMLElement;
+  /** How far it runs into the drops before it, in px: 0 keeps it apart. */
+  melt: number;
+  /** The radius of its corners, in px, before any scaling. Left out, it's as round as it can be. */
+  radius?: number;
+}
+
+/** How round a drop's corners are as it's shown, in a box of this size on the page. */
+export const roundness = ({ element, radius = Infinity }: Drop, width: number, height: number): number =>
+  Math.min(width / 2, height / 2, radius * (element.offsetHeight ? height / element.offsetHeight : 1));
+
 /** What a drawn lens is over, besides any media, and how it bends. */
 export interface Optic {
   /**
@@ -575,6 +623,12 @@ export interface Optic {
    * colour and opacity, read every frame.
    */
   layers?: () => readonly HTMLElement[];
+  /**
+   * The glass's shape, where it isn't its own box: up to four drops inside
+   * it, which run into each other as they near. Its tint is then its `color`,
+   * as a background would fill the box.
+   */
+  drops?: () => readonly Drop[];
   /** What the lens shows in place of: hidden under the lens, so it isn't seen twice. */
   replaces?: HTMLElement;
   /**
@@ -608,7 +662,7 @@ const hole = (shape: Shape) =>
  * frame, so `update` does nothing.
  */
 export function createOpticLens(glass: HTMLElement, media: Media | null, options: LensOptions, optic: Optic = {}): Lens {
-  const { layers, replaces, tune, instead } = optic;
+  const { layers, drops, replaces, tune, instead } = optic;
   let other: Lens | null = null;
   const layer = document.createElement("i");
   layer.className = "lg-drawn";
@@ -639,6 +693,8 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
   const rounds = new Float32Array(4);
   const curves = new Float32Array(4);
   const paints = new Float32Array(16);
+  const pools = new Float32Array(16);
+  const melts = new Float32Array(8);
 
   let active = false;
   let gone = false;
@@ -650,6 +706,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
   let saturation = 1.5;
   let gain = 1;
   let zoom = 1;
+  let rim = tune?.rim ?? 0;
   let last = "";
   let was = "";
   let cut = "";
@@ -672,20 +729,25 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       gain = 1;
       zoom = bends ? (tune.zoom ?? 1) : 1;
     } else {
-      depth = bevel(style, shape, options);
-      const tuned = tuning(style, shape, options);
+      // Drops have a bevel for their own height, not for the box they're in.
+      const side = drops && Math.min(...drops().map(({ element }) => Math.min(element.offsetWidth, element.offsetHeight)));
+      const own = side ? { width: side, height: side, radius: side / 2 } : shape;
+      depth = bevel(style, own, options);
+      const tuned = tuning(style, own, options);
       // The strength is a share of the bevel's width, and pulls from half that far (see lens.ts).
-      bend = (tuned.reach / Math.max(depthOf(shape, options), 0.001)) * depth * 0.5;
+      bend = (tuned.reach / Math.max(depthOf(own, options), 0.001)) * depth * 0.5;
       dispersion = tuned.dispersion;
       const frost = parseFloat(style.getPropertyValue("--lg-blur"));
       blur = Number.isFinite(frost) ? frost : FROST;
       ({ gain, saturation } = finishOf(style));
       const grown = parseFloat(style.getPropertyValue("--lg-glass-zoom"));
-      zoom = Number.isFinite(grown) ? Math.max(0.25, Math.min(8, grown)) : 1;
+      // Drops have no one centre to be magnified about, nor a rim painted by CSS.
+      zoom = Number.isFinite(grown) && !drops ? Math.max(0.25, Math.min(8, grown)) : 1;
+      if (drops) rim = Math.max(0, parseFloat(style.getPropertyValue("--lg-rim-shine")) || 0);
     }
     cut = replaces ? hole(shape) : "";
     // Read again with nothing changed, as after each render, what's drawn still stands.
-    const now = [shape.width, shape.height, shape.radius, shape.exponent ?? 2, depth, bend, dispersion, blur, saturation, gain, zoom].join("|");
+    const now = [shape.width, shape.height, shape.radius, shape.exponent ?? 2, depth, bend, dispersion, blur, saturation, gain, zoom, rim].join("|");
     if (now === was) return;
     was = now;
     last = "";
@@ -791,7 +853,26 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
         paints.set([r, g, b, alpha], count * 4);
         count++;
       }
-      const tint = style.backgroundColor;
+      let pooled = 0;
+      for (const drop of drops?.() ?? []) {
+        if (pooled === 4) break;
+        const its = drop.element.getBoundingClientRect();
+        if (!its.width || !its.height) continue;
+        pools.set(
+          [
+            (its.x + its.width / 2 - at.x) * density,
+            (its.y + its.height / 2 - at.y) * density,
+            (its.width / 2) * density,
+            (its.height / 2) * density,
+          ],
+          pooled * 4,
+        );
+        melts[pooled * 2] = drop.melt * (at.width / shape.width) * density;
+        melts[pooled * 2 + 1] = roundness(drop, its.width, its.height) * density;
+        pooled++;
+      }
+      if (drops && !pooled) return;
+      const tint = drops ? style.color : style.backgroundColor;
       const key = [
         (at.x - box.x).toFixed(2),
         (at.y - box.y).toFixed(2),
@@ -808,6 +889,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
         backing?.version,
         count,
         count ? boxes.subarray(0, count * 4).join() + rounds.subarray(0, count).join() + curves.subarray(0, count).join() + paints.subarray(0, count * 4).join() : "",
+        pooled ? pools.subarray(0, pooled * 4).join() + melts.subarray(0, pooled * 2).join() : "",
       ].join("|");
       if (key === last) return;
       last = key;
@@ -839,6 +921,11 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
         gl.uniform1fv(set.curves, curves);
         gl.uniform4fv(set.paints, paints);
       }
+      gl.uniform1i(set.drops, pooled);
+      if (pooled) {
+        gl.uniform4fv(set.pools, pools);
+        gl.uniform2fv(set.melts, melts);
+      }
       gl.uniform2f(set.size, width, height);
       gl.uniform1f(set.radius, shape.radius * scale);
       gl.uniform1f(set.curve, shape.exponent ?? 2);
@@ -855,7 +942,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       gl.uniform1f(set.soft, Math.log2(Math.max(1, 2.5 * blur * scale)));
       gl.uniform1f(set.saturation, saturation);
       gl.uniform1f(set.gain, gain);
-      gl.uniform3f(set.light, 1.5 * density, tune?.rim ?? 0, Math.max(1.5 * density, 0.07 * Math.min(width, height)));
+      gl.uniform3f(set.light, 1.5 * density, rim, Math.max(1.5 * density, 0.07 * Math.min(width, height)));
       gl.uniform4f(set.tint, ...parse(tint));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 

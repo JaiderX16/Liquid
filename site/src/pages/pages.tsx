@@ -1129,9 +1129,65 @@ export function ViewerTools() {
   },
 };
 
-function Component({ doc }: { doc: Doc }) {
+// Components being tried out: exported as the rest are, under no promise to stay as they are.
+const EXPERIMENTS: Record<string, Doc> = {
+  "liquid-chat-bar": {
+    title: "Liquid Chat Bar",
+    lead: "A message field between two buttons whose glass is liquid: pressed, they swell, reach for each other and run into one.",
+    usage: `import { LiquidChatBar } from "glisse";
+
+<LiquidChatBar
+  start={{ label: "Attach", icon: <PlusIcon />, onSelect: attach }}
+  end={{ label: "Camera", icon: <CameraIcon />, onSelect: openCamera }}
+  onSendMessage={(message) => send(message)}
+/>`,
+    examples: [
+      {
+        name: "liquid-chat-bar",
+        scene: "sonoma",
+        height: 260,
+        text: "Hold a button or the field, and watch the glass between them. Write more than fits, and the field grows upwards: Shift+Enter is a new line, and Enter sends.",
+      },
+      {
+        name: "liquid-chat-bar-merge",
+        scene: "ventura",
+        height: 340,
+        title: "Merge and softness",
+        text: "Set how far the pieces have run together with merge, and how softly they do with softness.",
+      },
+    ],
+    props: [
+      { name: "onSendMessage", type: "(message: string) => void", description: "Called with the trimmed message, which then leaves the field." },
+      { name: "value", type: "string", description: "The draft, when controlled." },
+      { name: "defaultValue", type: "string", default: `""`, description: "The initial draft, when uncontrolled." },
+      { name: "onValueChange", type: "(value: string) => void", description: "Called as the draft changes." },
+      { name: "start", type: "LiquidChatBarAction", description: "The button before the field: a label, an icon and onSelect." },
+      { name: "end", type: "LiquidChatBarAction", description: "The button after the field. It gives its place to the one that sends while there's a draft." },
+      { name: "trailing", type: "ReactNode", description: "Shown in the field, at its far end, such as a button for stickers." },
+      { name: "merge", type: "number", default: "0", description: "How far the pieces have run together at rest, from 0, apart, to 1, one glass. Pressed, they reach for each other whatever it is." },
+      { name: "softness", type: "number", default: "18", description: "How far off the pieces reach for each other, in px." },
+      { name: "disabled", type: "boolean", default: "false", description: "Takes no text and no presses." },
+      { name: "placeholder", type: "string", default: `"Message"`, description: "The field's placeholder and accessible name." },
+      { name: "sendLabel", type: "string", default: `"Send message"`, description: "The accessible name of the button that sends." },
+      NATIVE("HTMLAttributes<HTMLFormElement>"),
+    ],
+    notes: (
+      <p>
+        Over a picture, a video or a canvas marked as a <Link href="/docs/components/glass#backdrops">backdrop</Link>, the glass bends what's
+        behind it all the way round its shape. Elsewhere it frosts the page, in the same shape.
+      </p>
+    ),
+  },
+};
+
+function Component({ doc, experimental }: { doc: Doc; experimental?: boolean }) {
   return (
     <Page title={doc.title} lead={doc.lead}>
+      {experimental && (
+        <p className="experimental">
+          <strong>Experimental.</strong> Its props and its look may change in any release.
+        </p>
+      )}
       {doc.examples.map((example, index) => (
         <section key={example.name}>
           {example.title && <h2>{example.title}</h2>}
@@ -1183,6 +1239,14 @@ export const SECTIONS: { title: string; routes: Route[] }[] = [
       path: `/docs/components/${slug}`,
       title: doc.title,
       render: () => <Component doc={doc} />,
+    })),
+  },
+  {
+    title: "Experimental",
+    routes: Object.entries(EXPERIMENTS).map(([slug, doc]) => ({
+      path: `/docs/experimental/${slug}`,
+      title: doc.title,
+      render: () => <Component doc={doc} experimental />,
     })),
   },
 ];

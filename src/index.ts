@@ -16,6 +16,7 @@ export { Dialog, type DialogProps } from "./dialog";
 export { Dock, type DockItem, type DockProps } from "./dock";
 export { Glass, type GlassProps } from "./glass";
 export { Input, type InputProps } from "./input";
+export { LiquidChatBar, type LiquidChatBarAction, type LiquidChatBarProps } from "./liquid-chat-bar";
 export { Menu, type MenuEntry, type MenuItem, type MenuProps } from "./menu";
 export { MobileDock, type MobileDockItem, type MobileDockProps } from "./mobile-dock";
 export { Modal, ModalAction, ModalBody, ModalClose, ModalFooter, ModalHeader, ModalTitle, type ModalProps } from "./modal";

@@ -509,9 +509,11 @@
     .lg-sidebar-menu-action,
     .lg-sidebar-menu-disclosure,
     .lg-scene-picker-item,
-    .lg-scene-picker-search-control
+    .lg-scene-picker-search-control,
+    .lg-liquid-chat-bar button
   ):focus-visible,
 .lg-input[data-focus-ring],
+.lg-liquid-chat-bar-field[data-focus-ring],
 .lg-select:has(select:focus-visible),
 .lg-slider:has(input:focus-visible) .lg-slider-thumb {
   outline: var(--lg-focus-outline, none);
@@ -5079,6 +5081,208 @@ button.lg-sheet-handle::after {
 
   .lg-chat-bot-mobile-typing > span {
     animation: none;
+  }
+}
+
+/* Liquid chat bar (experimental) */
+
+/* Its pieces are laid out as controls are, and have no glass of their own:
+   it's all in the one sheet under them, which is drawn to their shape (see
+   melt.ts), run together where they near each other. */
+.lg-liquid-chat-bar {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  /* The field grows up from the line its buttons are on. */
+  align-items: flex-end;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 460px;
+  margin: 0;
+  color: var(--lg-foreground);
+}
+
+.lg-liquid-chat-bar-action,
+.lg-liquid-chat-bar-field {
+  box-sizing: border-box;
+  min-height: 44px;
+  border-radius: 22px;
+}
+
+.lg-liquid-chat-bar button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lg-liquid-chat-bar .lg-liquid-chat-bar-action {
+  width: 44px;
+}
+
+.lg-liquid-chat-bar button > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.lg-liquid-chat-bar button:disabled > * {
+  opacity: 0.35;
+}
+
+.lg-liquid-chat-bar-field {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 14px 0 16px;
+  cursor: text;
+}
+
+/* One line to start with, and up to five before it scrolls. Lines scrolled
+   past fade out in the space over and under those five. */
+.lg-liquid-chat-bar-field > textarea {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 44px;
+  max-height: 132px;
+  margin: 0;
+  padding: 11px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent 8px, #000 13px calc(100% - 13px), transparent calc(100% - 8px));
+  mask-image: linear-gradient(transparent 8px, #000 13px calc(100% - 13px), transparent calc(100% - 8px));
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  transition: height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lg-liquid-chat-bar-field > textarea::-webkit-scrollbar {
+  display: none;
+}
+
+.lg-liquid-chat-bar-field > textarea::placeholder {
+  overflow: hidden;
+  color: var(--lg-placeholder);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-liquid-chat-bar-field > textarea {
+    transition: none;
+  }
+}
+
+.lg-liquid-chat-bar-trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  gap: 8px;
+}
+
+/* The sheet reaches past the bar by as much as a pressed piece grows, and its
+   tint is its colour: a background would fill its box. */
+.lg-melt {
+  position: absolute;
+  inset: -16px;
+  z-index: -1;
+  color: var(--lg-field-glass);
+  pointer-events: none;
+  --lg-saturate: var(--lg-field-saturate);
+  --lg-gain: var(--lg-field-gain);
+  /* Lit, unlike the other controls: the light is what shows one drop running into the next. */
+  --lg-rim-shine: var(--lg-melt-shine, 0.5);
+}
+
+.lg-melt[data-within] {
+  color: var(--lg-within);
+}
+
+.lg-melt-frost,
+.lg-melt-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lg-melt-frost {
+  clip-path: path("");
+  -webkit-backdrop-filter: blur(var(--lg-blur, 2px)) brightness(var(--lg-gain)) saturate(var(--lg-saturate));
+  backdrop-filter: blur(var(--lg-blur, 2px)) brightness(var(--lg-gain)) saturate(var(--lg-saturate));
+}
+
+.lg-melt-face {
+  overflow: visible;
+}
+
+.lg-melt-tint {
+  fill: currentColor;
+}
+
+.lg-melt-shade {
+  flood-color: var(--lg-drop);
+}
+
+.lg-melt[data-within] > .lg-melt-frost,
+.lg-melt[data-drawn] > :is(.lg-melt-frost, .lg-melt-face) {
+  display: none;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .lg-melt > .lg-melt-frost {
+    display: block;
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .lg-melt[data-drawn] > .lg-melt-face {
+    display: block;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lg-melt-tint {
+    stroke: var(--lg-foreground);
+    stroke-opacity: 0.55;
+  }
+}
+
+/* The sheet's tint is a text colour, which would be forced to the text's own. */
+@media (forced-colors: active) {
+  .lg-melt {
+    display: none;
+  }
+
+  .lg-liquid-chat-bar-action:not(:focus-visible),
+  .lg-liquid-chat-bar-field:not([data-focus-ring]) {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
   }
 }
 

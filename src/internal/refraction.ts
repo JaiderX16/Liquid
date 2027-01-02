@@ -613,7 +613,7 @@ function visibleBox(element: HTMLElement): DOMRect {
 // reaches past it has something else behind the rest of it, which the content
 // can't stand in for: a panel over the edge of a picture would be the
 // picture's edge, smeared to its own.
-function standsWithin(box: DOMRect, candidate: HTMLElement): boolean {
+export function standsWithin(box: DOMRect, candidate: HTMLElement): boolean {
   const other = visibleBox(candidate);
   const overlaps = other.left < box.right && other.right > box.left && other.top < box.bottom && other.bottom > box.top;
   // To a pixel: boxes laid out at fractions of one.
@@ -666,7 +666,8 @@ function ask(): void {
   asking = standing.size ? nextFrame(ask) : undefined;
 }
 
-function onMoved(still: () => void): () => void {
+/** Has `still` asked each frame, while anything may be moving, whether its glass is still over what it was. */
+export function onMoved(still: () => void): () => void {
   standing.add(still);
   stir();
   asking ??= nextFrame(ask);

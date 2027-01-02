@@ -211,6 +211,12 @@ const SYMBOLS = {
       {dot(9, 12.25)}
     </>
   ),
+  // Two drops, run together.
+  melt: (
+    <>
+      <path d="M6 4.750c1.900 0 2.300 1.500 3.500 1.500s1.400-.5 2.750-.5a3.250 3.250 0 0 1 0 6.500c-1.350 0-1.550-.5-2.750-.5s-1.600 1.500-3.500 1.500a4.250 4.250 0 0 1 0-8.500z" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type SymbolName = keyof typeof SYMBOLS;
@@ -260,4 +266,5 @@ export const SYMBOL_OF: Record<string, SymbolName> = {
   "/docs/components/scene-picker": "layers",
   "/docs/components/splat-performance-badge": "gauge",
   "/docs/components/splat-viewer-toolbar": "tools",
+  "/docs/experimental/liquid-chat-bar": "melt",
 };

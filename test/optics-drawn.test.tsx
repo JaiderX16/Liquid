@@ -93,6 +93,27 @@ test("glass over a picture that's ready is drawn as it's made a lens, not a fram
   lens.destroy();
 });
 
+test("glass made of drops is drawn again as one melts or moves, and not otherwise", () => {
+  const element = glass();
+  const pieces = [sized(document.createElement("i"), 40, 20), sized(document.createElement("i"), 20, 20)];
+  let melt = 0;
+  const lens = createOpticLens(element, picture(), GLASS, {
+    drops: () => pieces.map((piece, at) => ({ element: piece, melt: at ? melt : 0 })),
+  });
+  lens.setActive(true);
+  const first = calls.draws;
+  expect(first).toBe(1);
+  frame();
+  expect(calls.draws).toBe(first);
+  melt = 12;
+  frame();
+  expect(calls.draws).toBe(first + 1);
+  vi.spyOn(pieces[1]!, "getBoundingClientRect").mockReturnValue(new DOMRect(50, 0, 20, 20));
+  frame();
+  expect(calls.draws).toBe(first + 2);
+  lens.destroy();
+});
+
 test("a picture is taken again once it's decoded: WebKit gives black for one that's only loaded", async () => {
   const media = picture();
   let decoded = () => {};

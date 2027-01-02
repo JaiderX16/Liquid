@@ -11,7 +11,7 @@ Shared conventions:
 
 ## Contents
 
-Surfaces: [Glass](#glass) · Actions: [Button](#button), [Menu](#menu), [ContextMenu](#contextmenu) · Choices: [Switch](#switch), [Checkbox](#checkbox), [SegmentedControl](#segmentedcontrol), [RadioGroup](#radiogroup), [Select](#select), [Combobox](#combobox) · Numbers: [Slider](#slider), [Stepper](#stepper) · Text: [Input](#input), [SearchField](#searchfield) · Navigation: [TabBar](#tabbar), [Dock](#dock), [Sidebar](#sidebar), [Toolbar](#toolbar), [ScrollArea](#scrollarea) · Overlays: [Dialog](#dialog), [Modal](#modal), [Sheet](#sheet) · Status: [Progress](#progress), [Spinner](#spinner) · Ready-made: [ChatBotMobile](#chatbotmobile), [MobileDock](#mobiledock), [ScenePicker](#scenepicker), [SplatPerformanceBadge](#splatperformancebadge), [SplatViewerToolbar](#splatviewertoolbar)
+Surfaces: [Glass](#glass) · Actions: [Button](#button), [Menu](#menu), [ContextMenu](#contextmenu) · Choices: [Switch](#switch), [Checkbox](#checkbox), [SegmentedControl](#segmentedcontrol), [RadioGroup](#radiogroup), [Select](#select), [Combobox](#combobox) · Numbers: [Slider](#slider), [Stepper](#stepper) · Text: [Input](#input), [SearchField](#searchfield) · Navigation: [TabBar](#tabbar), [Dock](#dock), [Sidebar](#sidebar), [Toolbar](#toolbar), [ScrollArea](#scrollarea) · Overlays: [Dialog](#dialog), [Modal](#modal), [Sheet](#sheet) · Status: [Progress](#progress), [Spinner](#spinner) · Ready-made: [ChatBotMobile](#chatbotmobile), [MobileDock](#mobiledock), [ScenePicker](#scenepicker), [SplatPerformanceBadge](#splatperformancebadge), [SplatViewerToolbar](#splatviewertoolbar) · Experimental: [LiquidChatBar](#liquidchatbar)
 
 ---
 
@@ -524,3 +524,26 @@ A column of glass buttons that opens from one, for a viewer's controls. Slug: `s
 | `direction` | `"up" \| "down"` | `"down"` | Which way it opens. |
 | `open` / `defaultOpen` / `onOpenChange` | | `defaultOpen: false` | |
 | `openLabel` / `closeLabel` | `string` | in English | |
+
+## LiquidChatBar
+
+**Experimental:** its props and look may change in any release. A message field between two buttons whose glass is liquid: pressed, they swell and run into one. The field grows with its text, up to five lines: put the bar at the foot of its container so it grows upwards. Enter sends; Shift+Enter is a new line. Live example: `https://glisse.kelvinzhang.ca/docs/experimental/liquid-chat-bar`. Element: `form`.
+
+```tsx
+<LiquidChatBar
+  start={{ label: "Attach", icon: <PlusIcon />, onSelect: attach }}
+  end={{ label: "Camera", icon: <CameraIcon />, onSelect: openCamera }}
+  onSendMessage={(text) => send(text)}
+/>
+```
+
+| Prop | Type | Default | |
+| --- | --- | --- | --- |
+| `onSendMessage` | `(message: string) => void` | | The text, trimmed. It then leaves the field. |
+| `value` / `defaultValue` / `onValueChange` | `string` | `""` | The draft. |
+| `start` / `end` | `{ label: string; icon: ReactNode; onSelect?: () => void }` | | The buttons beside the field. `end` turns into the one that sends while there's a draft; with none, that one is always there. |
+| `trailing` | `ReactNode` | | In the field, at its far end. |
+| `merge` | `number` | `0` | How far the pieces have run together at rest, from 0 to 1. |
+| `softness` | `number` | `18` | How far off they reach for each other, in px. |
+| `disabled` | `boolean` | `false` | |
+| `placeholder` / `sendLabel` | `string` | in English | `placeholder` is the field's accessible name too. |
